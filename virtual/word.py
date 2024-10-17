@@ -39,7 +39,7 @@ class Word:
                             num = digits_numbers.match(ref).group()
                             for word, word_infos in self.lexicon.lexicon[self.root].items():
                                 if word_infos['type'] == num:
-                                    result["references"][num] = Word(clean(word), self.root, word_infos['type'], word_infos['senses']).explain(recursive=recursive + 1)
+                                    result["references"][num] = Word(clean(word), self.root, word_infos['type'], word_infos['senses'], lexicon=self.lexicon).explain(recursive=recursive + 1)
                                     break
                             # print(digits_numbers.match(ref).group())
                             

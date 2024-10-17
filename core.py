@@ -19,7 +19,7 @@ class _Memory:
 MEMORY = _Memory()
 
 
-def advanced_translate(sentence:str, process_flow:bool, output_cb:callable, lang:str, stem=True, diacritize=False, verbose:bool=True) -> str:
+def advanced_translate(sentence:str, process_flow:bool, output_fn:callable, writing_fn:callable, intermediate_writing_fn:callable, intermediate_fn:callable, lang:str, stem=True, diacritize=False, verbose:bool=True) -> str:
     if process_flow:
         subprocess.Popen(
             [f"wsl.exe", "-d", "Ubuntu", "-u", "root", "service" , f"atom_brain", "stop"],
@@ -46,7 +46,7 @@ def advanced_translate(sentence:str, process_flow:bool, output_cb:callable, lang
     else:
         stemmed_sentence = sentence
 
-    clean_sentence = re.sub(r'\s+', ' ', ''.join(re.findall('[,ﷺ،\.؟!?()\-:\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFBFF ]+', sentence)))
+    clean_sentence = re.sub(r'\s+', ' ', ''.join(re.findall(f'[,ﷺ،\.؟!?()\-:\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFBFF {arabic_numbers}A-Za-z0-9]+', sentence)))
     words = re.sub(r'\s+', ' ', ''.join(re.findall('[,ﷺ،\.؟!?()\-:\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFBFF ]+', stemmed_sentence))).split()
 
     if process_flow:
@@ -57,8 +57,8 @@ def advanced_translate(sentence:str, process_flow:bool, output_cb:callable, lang
             creationflags=subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP
         )
 
-    if verbose:
-        print('loaded lexicon of :', len(Lexicon.words), 'words')
+    # if verbose:
+    #     print('loaded lexicon of :', len(Lexicon.words), 'words')
 
     collection = {}
 
@@ -72,17 +72,17 @@ def advanced_translate(sentence:str, process_flow:bool, output_cb:callable, lang
 
         res = ''
         if word in Lexicon.words:
-            print('  = word', word, 'found')
+            # print('  = word', word, 'found')
             w = Lexicon.words[word]
             collection[w.word] = w.explain(recursive=0)
         
         elif soft_clean(word) in Lexicon.raw_words:
-            print(' ~ raw', word, 'found')
+            # print(' ~ raw', word, 'found')
             right_word = None
             for w in Lexicon.raw_words[soft_clean(word)]:
                 if arabic_harakat_tail.sub('', w.word) in clean_sentence    :
                     right_word = w
-                    print(' == found best word', right_word)
+                    # print(' == found best word', right_word)
                     break
 
             if not right_word:
@@ -92,14 +92,6 @@ def advanced_translate(sentence:str, process_flow:bool, output_cb:callable, lang
             else:
                 collection[right_word.word] = right_word.explain(recursive=0)
 
-    if verbose:
-        print()
-        print()
-        print('...')
-        print(clean_sentence)
-        print()
-        print()
-
     def finalize(txt:str):
         MEMORY.internal.append(
             {
@@ -107,11 +99,15 @@ def advanced_translate(sentence:str, process_flow:bool, output_cb:callable, lang
                 'content': txt
             }
         )
-        output_cb(txt)
+        output_fn(txt)
+
 
     def final_translation(txt:str):
         if verbose:
             print('translated to english: ', txt)
+
+        intermediate_fn(txt)
+
         MEMORY.english.append(
             {
                 'role': 'assistant',
@@ -137,8 +133,10 @@ Do NOT explain your translation, only provide the translated text.
                     "mirostat": 0,
                 },
             finished_callback=finalize,
+            writing_callback=writing_fn,
             autorun=True
         )
+
 
     MEMORY.english.append({
                 'role': 'user',
@@ -163,6 +161,7 @@ Do NOT explain your translation, only provide the translated text.
                 "mirostat": 0,
             },
         # finished_callback=partial(commit, SRC_WORD, plain_text, definition),
+        writing_callback=intermediate_writing_fn,
         finished_callback=final_translation,
         autorun=True
     )

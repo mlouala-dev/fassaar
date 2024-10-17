@@ -36,3 +36,9 @@ General:
   port: 9998
   protocol: socket
   route: completion
+
+UI:
+  arabic_font: Calibri
+  arabic_size: 13
+  latin_font: Calibri
+  latin_size: 10
