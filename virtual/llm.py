@@ -1,0 +1,175 @@
+import re
+import requests
+import json
+from PyQt6.QtCore import QRunnable, pyqtSignal, QObject
+
+from config import Config
+from logger import LOG_INFO, LOG_ERROR
+
+
+class WorkerSignals(QObject):
+    writing = pyqtSignal(str)
+    finished = pyqtSignal(str)
+    error = pyqtSignal(Exception)
+    done = pyqtSignal()
+
+
+class LLM_Process(QRunnable):
+    llm_default_params = Config.LLM['default_params']
+    repeat = re.compile(r'(.)\1{20,}$')
+
+    def __init__(self, messages: list, **kwargs):
+        super().__init__()
+        self.setAutoDelete(True)
+
+        self.messages = messages
+        self.signals = WorkerSignals()
+        self.terminate = False
+        self.llm_params = {**self.llm_default_params}
+
+        if 'llm_parameters' in kwargs:
+            self.llm_params.update(kwargs['llm_parameters'])
+
+        LOG_INFO(f"{self.__class__.__name__} created, instruct : {repr(messages[-1])}")
+
+    def formatConversation(self):
+        if Config.LLM['model_type'] == 'llama':
+            prompt_lines = ['']
+            for message in (self.messages + [{'role': 'assistant', 'content': ''}]):
+                if message['role'] == 'system':
+                    prompt_lines[-1] += '<|begin_of_text|>'
+                else:
+                    prompt_lines[-1] += '<|eot_id|>'
+
+                prompt_lines[-1] += f"<|start_header_id|>{message['role']}<|end_header_id|>"
+                prompt_lines.append(message['content'])
+
+            prompt_lines.extend(('', ''))
+            
+        elif Config.LLM['model_type'] == 'phi':
+            prompt_lines = ['']
+            for message in (self.messages + [{'role': 'assistant', 'content': ''}]):
+                if message['role'] == 'system':
+                    pass
+                elif message['role'] == 'assistant':
+                    role = 'assistant'
+                else:
+                    role = 'user'
+
+                prompt_lines[-1] += f"<|{role}|>"
+                prompt_lines.append(message['content'])
+                prompt_lines.append('<|end|>')
+
+        else:
+            prompt_lines = ['']
+            for message in self.messages:
+                if message['role'] == 'system':
+                    role = 'system'
+                elif message['role'] == 'assistant':
+                    role = 'assistant'
+                else:
+                    role = 'user'
+
+                prompt_lines[-1] += f"<|im_start|>{role}"
+                prompt_lines.append(message['content'] + '<|im_end|>')
+            prompt_lines.append('<|im_start|>assistant')
+
+        return '\n'.join(prompt_lines)
+
+    def get_post_requests(self):
+        return requests.post(
+            f"http://{Config.General['host']}:{Config.General['port']}/{Config.General['route']}",
+            headers={'Content-Type': 'application/json'},
+            stream=self.llm_params['stream'],
+            timeout=Config.LLM['timeout'],
+            json={
+                "prompt": self.formatConversation(),
+                **self.llm_params
+            }
+        )
+
+    def run(self):
+        # print(self.formatConversation())
+        try:
+            LOG_INFO(f"{self.__class__.__name__} started !")
+            res = self.get_post_requests()
+            result = ''
+
+            for raw_rsvp in res.iter_lines():
+                if self.terminate:
+                    self.signals.finished.emit(result)
+                    break
+
+                if raw_rsvp:
+                    rsvp = json.loads(raw_rsvp.strip(b'data: '))
+                    if 'content' in rsvp:
+                        if rsvp['stop']:
+                            break
+
+                        else:
+                            chunk = rsvp["content"]
+                            result += chunk
+                            if self.llm_params['stream'] or Config.General['debug']:
+                                self.signals.writing.emit(chunk)
+
+                    if self.repeat.search(result) is not None:
+                        break
+
+            self.signals.finished.emit(result)
+            LOG_INFO(f"{self.__class__.__name__} finished, output : ", repr(result))
+
+        # except requests.exceptions.Timeout or requests.exceptions.ConnectionError:
+        #     ServiceManager.start_service('brain')
+
+        except Exception as e:
+            self.signals.error.emit(e)
+            LOG_ERROR(f"{self.__class__.__name__} error, err : ", repr(e))
+
+        self.signals.done.emit()
+
+
+class StandAlone(LLM_Process):
+    def __init__(self, messages:list, finished_callback: callable = None, error_callback: callable = None, done_callback: callable = None, writing_callback: callable = None, autorun = True, **kwargs):
+        self.finished_callback = finished_callback or (lambda x: None)
+        self.error_callback = error_callback or (lambda x: None)
+        self.done_callback = done_callback or (lambda: None)
+        self.writing_callback = writing_callback or (lambda x: None)
+
+        super().__init__(messages, **kwargs)
+
+        if autorun:
+            self.run()
+
+    def run(self):
+        try:
+            res = self.get_post_requests()
+            result = ''
+
+            for raw_rsvp in res.iter_lines():
+                if self.terminate:
+                    self.finished_callback(result)
+                    break
+
+                if raw_rsvp:
+                    rsvp = json.loads(raw_rsvp.strip(b'data: '))
+                    if 'content' in rsvp:
+                        if rsvp['stop']:
+                            break
+
+                        else:
+                            chunk = rsvp["content"]
+                            result += chunk
+                            if self.llm_params['stream'] or Config.General['debug']:
+                                self.writing_callback(chunk)
+
+                    if self.repeat.search(result) is not None:
+                        break
+
+            self.finished_callback(result)
+            LOG_INFO(f"{self.__class__.__name__} finished, output : ", repr(result))
+
+        except Exception as e:
+            self.error_callback(e)
+            LOG_ERROR(f"{self.__class__.__name__} error, err : ", repr(e))
+
+        self.done_callback()

@@ -1,0 +1,38 @@
+LLM:
+  model_type: qwen
+  cot_path: cot.yml
+  default_params:
+    frequency_penalty: 0
+    min_p: 0.05
+    mirostat_eta: 0.1
+    mirostat_tau: 5
+    n-predict: -2
+    n_probs: 0
+    presence_penalty: 0
+    repeat-penalty: 1.005
+    repeat_last_n: 128
+    stop:
+      - <|im_end|>
+      - '|im_end|>'
+      - <|eot_id|>
+    stream: true
+    tfs_z: 1
+    top_k: 5
+    top_p: 0.95
+    typical_p: 1
+  grammar: None
+  mirostat: 2
+  temperature: 0.7
+  timeout: 60
+
+General:
+  debug: false
+  debug_path: .debug
+  flush_log: false
+  log_level: DEBUG
+  log_path: app.log
+  autostart: true
+  host: localhost
+  port: 9998
+  protocol: socket
+  route: completion
