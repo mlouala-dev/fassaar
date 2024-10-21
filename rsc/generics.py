@@ -1,5 +1,6 @@
 import re
 
+arabic_hurufs = frozenset('ذضصثقفغعهخحجدشسيبلاتنمكطئءؤرىةوزظإأـ')
 arabic_harakat = re.compile(r"[ًٌٍَُِْ~ّ]")
 arabic_harakat_tail = re.compile(r"[ًٌٍَُِْ~ّ]$")
 arabic_harakat_tail_dhamma = re.compile(r"[ٌٍُْ]$")
@@ -13,6 +14,15 @@ irregular = re.compile('[^\w:]+')
 quote = re.compile(r'(["«“].*?["»”])')
 arabic_numbers = '٠١٢٣٤٥٦٧٨٩'
 digits_numbers = re.compile(r'\d+')
+sentence_split = re.compile(r'\.!?؟')
+bad_strips = r'<>\n\r\s`_\\”‶“”‟‵′‛’‘⁗‷‴'
+bad_strips_start = bad_strips + '}\]\)»:'
+bad_strips_end = bad_strips + '\[\(\{«'
+clean_strips = re.compile(fr'^[{bad_strips_start}]+|^"+\n|[{bad_strips_end}]+$|\n"+$')
+
+
+def reformat_hamza(text):
+    return arabic_hamzas.sub('ا', text).replace('ٓ', '')
 
 
 def soft_clean(text: str):

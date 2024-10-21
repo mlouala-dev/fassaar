@@ -16,7 +16,7 @@ class WorkerSignals(QObject):
 
 class LLM_Process(QRunnable):
     llm_default_params = Config.LLM['default_params']
-    repeat = re.compile(r'(.)\1{20,}$')
+    repeat = re.compile(fr'(.)\1{{{Config.LLM['repeat_max_count']},}}$', re.DOTALL)
 
     def __init__(self, messages: list, **kwargs):
         super().__init__()
@@ -29,6 +29,11 @@ class LLM_Process(QRunnable):
 
         if 'llm_parameters' in kwargs:
             self.llm_params.update(kwargs['llm_parameters'])
+        
+        self.limit = kwargs.get('limit', -1)
+        if self.limit >= 0 and self.limit <= 50:
+            self.limit = 50
+        self.reroll = 0
 
         LOG_INFO(f"{self.__class__.__name__} created, instruct : {repr(messages[-1])}")
 
@@ -88,6 +93,17 @@ class LLM_Process(QRunnable):
             }
         )
 
+    def get_token_count(self):
+        tokens = requests.post(
+            f"http://{Config.General['host']}:{Config.General['port']}/tokenize",
+            headers={'Content-Type': 'application/json'},
+            timeout=Config.LLM['timeout'],
+            json={
+                "content": self.messages[-1]['content'],
+            }
+        )
+        return len(tokens.json()['tokens'])
+
     def run(self):
         # print(self.formatConversation())
         try:
@@ -120,6 +136,14 @@ class LLM_Process(QRunnable):
 
         # except requests.exceptions.Timeout or requests.exceptions.ConnectionError:
         #     ServiceManager.start_service('brain')
+        except InterruptedError:
+            LOG_ERROR(f'Limit raised for {self.__class__.__name__} ({self.limit}) !')
+            if self.reroll >= Config.LLM['max_reroll']:
+                self.signals.finished.emit(result)
+            else:
+                self.llm_params['temperature'] += .2
+                self.run()
+                self.reroll += 1
 
         except Exception as e:
             self.signals.error.emit(e)
@@ -141,6 +165,8 @@ class StandAlone(LLM_Process):
             self.run()
 
     def run(self):
+        print(self.get_token_count())
+        
         try:
             res = self.get_post_requests()
             result = ''
@@ -165,8 +191,20 @@ class StandAlone(LLM_Process):
                     if self.repeat.search(result) is not None:
                         break
 
+                    if self.limit != -1 and len(result) >= self.limit:
+                        raise InterruptedError()
+                    
             self.finished_callback(result)
             LOG_INFO(f"{self.__class__.__name__} finished, output : ", repr(result))
+
+        except InterruptedError:
+            LOG_ERROR(f'Limit raised for {self.__class__.__name__} ({self.limit}) !')
+            if self.reroll >= Config.LLM['max_reroll']:
+                self.finished_callback(result)
+            else:
+                self.llm_params['temperature'] += .2
+                self.run()
+                self.reroll += 1
 
         except Exception as e:
             self.error_callback(e)

@@ -16,7 +16,7 @@ Lexicon = _Lexicon(json.load(open(os.path.join(os.path.dirname(__file__), './lex
 
 for root, root_content in Lexicon.lexicon.items():
     for word, word_infos in root_content.items():
-        word_obj = virtual.word.Word(word, root, word_infos['type'], word_infos['senses'], Lexicon)
+        word_obj = virtual.word.Word(word, root, word_infos['type'], word_infos['senses'], lexicon=Lexicon, index=len(Lexicon.words))
         Lexicon.words[arabic_harakat_tail_dhamma.sub('', word)] = word_obj
 
         try:
@@ -24,3 +24,7 @@ for root, root_content in Lexicon.lexicon.items():
 
         except KeyError:
             Lexicon.raw_words[soft_clean(word)] = [word_obj]
+
+# print(Lexicon.words[list(Lexicon.words.keys())[3]])
+Lexicon.words[list(Lexicon.words.keys())[3]].explain()
+# print(Lexicon.words[list(Lexicon.words.keys())[4]])

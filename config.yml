@@ -15,6 +15,7 @@ LLM:
       - <|im_end|>
       - '|im_end|>'
       - <|eot_id|>
+      - 'Human: '
     stream: true
     tfs_z: 1
     top_k: 5
@@ -22,14 +23,17 @@ LLM:
     typical_p: 1
   grammar: None
   mirostat: 2
+  max_reroll: 3
+  repeat_max_count: 3
   temperature: 0.7
   timeout: 60
+  memory_length: 3
 
 General:
   debug: false
   debug_path: .debug
   flush_log: false
-  log_level: DEBUG
+  log_level: WARNING
   log_path: app.log
   autostart: true
   host: localhost
