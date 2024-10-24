@@ -27,7 +27,7 @@
   },
   {
    "optionDest": "clean_build",
-   "value": false
+   "value": true
   },
   {
    "optionDest": "strip",
@@ -92,10 +92,14 @@
   {
    "optionDest": "datas",
    "value": "."
+  },
+  {
+   "optionDest": "datas",
+   "value": "."
   }
  ],
  "nonPyinstallerOptions": {
-  "increaseRecursionLimit": true,
+  "increaseRecursionLimit": false,
   "manualArguments": ""
  }
 }

@@ -1,6 +1,6 @@
 from re import Pattern
 
-from rsc.generics import clean, digits_numbers, arabic_harakat_tail, sentence_split, reformat_hamza
+from rsc.generics import clean, digits_numbers, arabic_harakat_tail, sentence_split, reformat_hamza, wide_arabic_pattern
 from logger import LOG_INFO
 
 
@@ -8,6 +8,8 @@ class Word:
     def __init__(self, word, root, itype, senses, lexicon, index=0):
         self.word = word
         self.raw_word = clean(word)
+        self.wide_word = wide_arabic_pattern(word)
+
         self.root = root
         self.itype = itype
         self.senses = senses
@@ -28,6 +30,15 @@ class Word:
                 if pattern.search(reformat_hamza(meaning)):
                     return meaning
 
+    def find_in_reference(self, senses):
+        for internal_sense in senses:
+            for internal_meaning in internal_sense['meanings']:
+                if self.wide_word.search(internal_meaning):
+                    sentences = sentence_split.split(internal_meaning)
+                    for sentence in sentences:
+                        if self.wide_word.search(sentence):
+                            return sentence
+
     def explain(self, recursive: int = 0):
         LOG_INFO('   /? explaining ', self.word, f'({recursive})')
         result = { 'meanings': [] }
@@ -44,14 +55,9 @@ class Word:
                         if 'references' not in result:
                             result['references'] = {}
                         try:
-                            for internal_sense in self.lexicon.words[list(self.lexicon.words.keys())[self.index + 1]].senses:
-                                for internal_meaning in internal_sense['meanings']:
-                                    if self.word in internal_meaning:
-                                        LOG_INFO(self.word, 'found in relative reference')
-                                        sentences = sentence_split.split(internal_meaning)
-                                        for sentence in sentences:
-                                            if self.word in sentence:
-                                                result['references'][ref] = sentence
+                            answer = self.find_in_reference(self.lexicon.words[list(self.lexicon.words.keys())[self.index + 1]].senses)
+                            if answer:
+                                result['references'][ref] = answer
 
                         except IndexError:
                             pass
@@ -64,7 +70,9 @@ class Word:
                             num = digits_numbers.match(ref).group()
                             for word, word_infos in self.lexicon.lexicon[self.root].items():
                                 if word_infos['type'] == num:
-                                    result["references"][num] = Word(clean(word), self.root, word_infos['type'], word_infos['senses'], lexicon=self.lexicon).explain(recursive=recursive + 1)
+                                    answer = self.find_in_reference(word_infos['senses'])
+                                    if answer:
+                                        result['references'][num] = answer
                                     break
                             # print(digits_numbers.match(ref).group())
                             
@@ -75,7 +83,10 @@ class Word:
                             result['references'] = {}
 
                         w = self.lexicon.words[arabic_harakat_tail.sub('', ref)]
-                        result["references"][w.word] = w.explain(recursive=recursive + 1)
+                        answer = self.find_in_reference(w.senses)
+                        if answer:
+                            result['references'][w.word] = answer
+                        # result["references"][w.word] = w.explain(recursive=recursive + 1)
                         # result += '\n\t'
                         # result += lexicon_words[arabic_harakat_tail.sub('', ref)].explain(recursive=False)
                         pass

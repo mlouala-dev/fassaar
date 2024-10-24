@@ -107,6 +107,7 @@ class Writer_LineBlock(LineBlock):
         line_layout = QHBoxLayout()
 
         self.stemmed_sentence = None
+        self.time = -1
 
         self.delete_button = QPushButton("❌")
         self.delete_button.setFlat(True)
@@ -127,6 +128,9 @@ class Writer_LineBlock(LineBlock):
         result = super().export()
         if self.stemmed_sentence:
             result['stem'] = self.stemmed_sentence
+        if self.time > 0:
+            result['time'] = self.time
+            
         return result
 
 

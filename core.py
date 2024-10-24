@@ -2,7 +2,7 @@ import re
 import subprocess
 from typing import List, AnyStr, Union, Generator, Any
 
-from logger import LOG_WARNING
+from logger import LOG_INFO, LOG_WARNING
 from config import Config
 from rsc.generics import *
 from rsc.lexicon import Lexicon
@@ -46,36 +46,42 @@ def find_word(word:str, sentence:str) -> Generator[Any, Any, Any]:
         return [None]
     
     has_output = None    
-
+    count = 0
+        
     if word in Lexicon.words:
-        return Lexicon.words[word]
+        LOG_INFO(f'best (for {word})')
+        return Lexicon.words[word], Lexicon.words[word].explain(recursive=0)
     
     elif soft_clean(word) in Lexicon.raw_words:
-        # print(' ~ raw', word, 'found')
+        LOG_INFO(' ~ raw', word, 'found')
         right_word = None
         for w in Lexicon.raw_words[soft_clean(word)]:
+            has_output = True
             if arabic_harakat_tail.sub('', w.word) in sentence:
                 right_word = w
-                has_output = True
-                yield right_word
-
-        if not right_word:
-            for w in Lexicon.raw_words[soft_clean(word)]:
-                has_output = True
-                yield w
+                LOG_INFO(f'from 1 (for {word}) :', w)
+                return right_word, w.explain(recursive=0)
+            else:
+                LOG_INFO(f'from 2 (for {word}) :', w)
+                yield w, w.explain(recursive=0)
+                count += 1
+                if count >= 2:
+                    break
 
     if not has_output:
-        if arabic_harakat.fullmatch(word):
-            word = arabic_harakat.sub('', word)
-
-        pattern = re.compile(re.sub(f'([{"".join(arabic_hurufs)}])', r'\1[ًٌٍَُِّْ]{0,2}', word))
+        count = 0
+        
+        pattern = wide_arabic_pattern(word)
 
         for lexword in Lexicon.words.values():
             found = lexword.find(pattern)
             if found:
-                yield (word, found)
+                LOG_INFO(f'from 3 (for {word}) :', found)
+                yield word, found
+                count += 1
+                if count >= 2:
+                    break
     
-
 
 def split_sentence(sentence:str, stemmed_sentence:str=None) -> Union[AnyStr, List]:
     if not stemmed_sentence:
@@ -87,7 +93,36 @@ def split_sentence(sentence:str, stemmed_sentence:str=None) -> Union[AnyStr, Lis
     return stemmed_sentence, cleaned_sentence, words
 
 
-def advanced_translate(sentence:str, output_fn:callable, writing_fn:callable, intermediate_writing_fn:callable, intermediate_fn:callable, lang:str, process_flow=False, stem=True, stemmed_sentence=None, diacritize=False, base_rules=None) -> str:
+def collect(words, cleaned_sentence):
+    collection = {}
+
+    for word in words:
+        for right_word, explanation in find_word(word, cleaned_sentence):
+            if not isinstance(right_word, Word):
+                collection[right_word] = {'meanings': explanation}
+
+            elif right_word:
+                collection[right_word.word] = explanation
+
+
+def format_request(collection, cleaned_sentence, base_rules=""):
+    return f"""Here are the definition of arabic words in english language, the definitions follows this scheme : ```{{`arabic_word`:{{`meanings`:[...], `references`: [...]}}}}```, the `references` refers to whats is explained in `meanings` section. If the arabic word has multiple meanings, pick the most adapted one depending on the context of the sentence and previous ones.
+Definitions : 
+```
+{collection}
+```
+
+Translate the best you can the following text in english language using the definitions above :
+```
+{cleaned_sentence}
+```
+{("ALWAYS keep in mind that :" + base_rules) if len(base_rules) else ''}
+Do NOT explain your translation, only provide the translated text in english.
+NEVER omit a part of the original arabic text and translate everything.
+"""
+
+
+def advanced_translate(sentence:str, output_fn:callable, writing_fn:callable, intermediate_writing_fn:callable, intermediate_fn:callable, lang:str, process_flow=False, stem=True, stemmed_sentence=None, diacritize=False, base_rules=None, context_size=-1) -> str:
     if diacritize:
         from farasa.diacratizer import FarasaDiacritizer 
         diacritizer = FarasaDiacritizer()
@@ -101,23 +136,18 @@ def advanced_translate(sentence:str, output_fn:callable, writing_fn:callable, in
     _, cleaned_sentence, words = split_sentence(sentence, stemmed_sentence)
 
     if process_flow:
-        subprocess.Popen(
-            [f"wsl.exe", "-d", "Ubuntu", "-u", "root", "service" , f"atom_brain", "start", '1'],
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            creationflags=subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP
-        )
+        silent_call(f"wsl.exe", "-d", "Ubuntu", "-u", "root", "service" , f"atom_brain", "start", '1')
 
-    collection = {}
+    collection = collect(words, cleaned_sentence)
 
-    for word in words:
-        for right_word in find_word(word, cleaned_sentence):
-            if isinstance(right_word, tuple):
-                rword, explanation = right_word
-                collection[rword] = {'meanings': explanation}
-
-            elif right_word:
-                collection[right_word.word] = right_word.explain(recursive=0)
+    llm_parameters = {
+        "temperature": 0.1,
+        "repeat-penalty": 1.05,
+        # "n-predict": len(txt) * 2,
+        "mirostat": 0,
+    }
+    if context_size > 0:
+        llm_parameters['ctx-size'] = context_size
 
     def finalize(txt:str):
         txt = clean_strips.sub('', txt)
@@ -131,18 +161,7 @@ def advanced_translate(sentence:str, output_fn:callable, writing_fn:callable, in
         output_fn(txt)
 
         if process_flow:
-            # subprocess.Popen(
-            #     [f"wsl.exe", "-d", "Ubuntu", "-u", "root", "service" , f"atom_brain", "stop"],
-            #     stdout=subprocess.PIPE,
-            #     stderr=subprocess.PIPE,
-            #     creationflags=subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP
-            # )
-            subprocess.Popen(
-                [f"wsl.exe", "--shutdown"],
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                creationflags=subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP
-            )
+            silent_call(f"wsl.exe", "--shutdown")
 
 
     def final_translation(txt:str):
@@ -168,15 +187,10 @@ Do NOT explain your translation, only provide the translated text.
 NEVER add note after your translation.
 '''
 })
-
+    
         StandAlone(
             MEMORY.getInternal(),
-            llm_parameters={
-                    "temperature": 0.1,
-                    "repeat-penalty": 1.05,
-                    # "n-predict": len(txt) * 2,
-                    "mirostat": 0,
-                },
+            llm_parameters=llm_parameters,
             finished_callback=finalize,
             writing_callback=writing_fn,
             limit=len(txt) * 2,
@@ -185,31 +199,13 @@ NEVER add note after your translation.
 
 
     MEMORY.english.append({
-                'role': 'user',
-                'content': f"""Here are the definition of arabic words in english language, the definitions follows this scheme : ```{{`arabic_word`:{{`meanings`:[...], `references`: [...]}}}}```, the `references` refers to whats is explained in `meanings` section. If the arabic word has multiple meanings, pick the most adapted one depending on the context of the sentence and previous ones.
-Definitions : 
-```
-{collection}
-```
-
-Translate the best you can the following text in english language using the definitions above :
-```
-{cleaned_sentence}
-```
-{("ALWAYS keep in mind that :" + base_rules) if len(base_rules) else ''}
-Do NOT explain your translation, only provide the exact translated text without adding or removing anything from the original arabic.
-NEVER add quotes around your translation.
-"""
-})
+        'role': 'user',
+        'content': format_request(collection, cleaned_sentence, base_rules)
+    })
 
     StandAlone(
         MEMORY.getEnglish(),
-        llm_parameters={
-                "temperature": 0.1,
-                # "n-predict": len(clean_sentence) * 3,
-                "repeat-penalty": 1.05,
-                "mirostat": 0,
-            },
+        llm_parameters=llm_parameters,
         # finished_callback=partial(commit, SRC_WORD, plain_text, definition),
         writing_callback=intermediate_writing_fn,
         finished_callback=final_translation,

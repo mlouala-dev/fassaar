@@ -4,7 +4,7 @@ import json
 from PyQt6.QtCore import QRunnable, pyqtSignal, QObject
 
 from config import Config
-from logger import LOG_INFO, LOG_ERROR
+from logger import LOG_INFO, LOG_ERROR, LOG_WARNING
 
 
 class WorkerSignals(QObject):
@@ -33,6 +33,7 @@ class LLM_Process(QRunnable):
         self.limit = kwargs.get('limit', -1)
         if self.limit >= 0 and self.limit <= 50:
             self.limit = 50
+            
         self.reroll = 0
 
         LOG_INFO(f"{self.__class__.__name__} created, instruct : {repr(messages[-1])}")
@@ -93,16 +94,20 @@ class LLM_Process(QRunnable):
             }
         )
 
-    def get_token_count(self):
+    @staticmethod
+    def get_token_count(content):
         tokens = requests.post(
             f"http://{Config.General['host']}:{Config.General['port']}/tokenize",
             headers={'Content-Type': 'application/json'},
             timeout=Config.LLM['timeout'],
             json={
-                "content": self.messages[-1]['content'],
+                "content": content,
             }
         )
-        return len(tokens.json()['tokens'])
+        try:
+            return len(tokens.json()['tokens'])
+        except KeyError:
+            return -1
 
     def run(self):
         # print(self.formatConversation())
@@ -165,8 +170,8 @@ class StandAlone(LLM_Process):
             self.run()
 
     def run(self):
-        print(self.get_token_count())
-        
+        LOG_WARNING(f'Token for request : {self.get_token_count(self.messages[-1]["content"])}')
+
         try:
             res = self.get_post_requests()
             result = ''
@@ -198,16 +203,18 @@ class StandAlone(LLM_Process):
             LOG_INFO(f"{self.__class__.__name__} finished, output : ", repr(result))
 
         except InterruptedError:
-            LOG_ERROR(f'Limit raised for {self.__class__.__name__} ({self.limit}) !')
+            LOG_ERROR(f'Limit raised for {self.__class__.__name__} ({self.limit}, {self.reroll}) !')
             if self.reroll >= Config.LLM['max_reroll']:
                 self.finished_callback(result)
+                self.terminate = True
             else:
                 self.llm_params['temperature'] += .2
-                self.run()
                 self.reroll += 1
+                self.run()
 
         except Exception as e:
             self.error_callback(e)
             LOG_ERROR(f"{self.__class__.__name__} error, err : ", repr(e))
-
-        self.done_callback()
+            
+        else:
+            self.done_callback()

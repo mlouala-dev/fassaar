@@ -26,14 +26,15 @@ LLM:
   max_reroll: 3
   repeat_max_count: 3
   temperature: 0.7
-  timeout: 60
-  memory_length: 3
+  max_ctx_size: 16000
+  timeout: 600
+  memory_length: 1
 
 General:
   debug: false
   debug_path: .debug
   flush_log: false
-  log_level: WARNING
+  log_level: INFO
   log_path: app.log
   autostart: true
   host: localhost

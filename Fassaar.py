@@ -1,36 +1,102 @@
+from email.mime.multipart import MIMEMultipart
+from email.mime.text import MIMEText
 from functools import partial
 import json
-import subprocess
+import smtplib
 import sys
-import re
 import os
-from typing import List
+import time
+from typing import List, Union
 
 from PyQt6.QtWidgets import *
 from PyQt6.QtCore import *
 from PyQt6.QtGui import *
 
+from logger import LOG_INFO
+from rsc.generics import silent_call
+from virtual.line import Line
+from virtual.llm import LLM_Process
+
 app = QApplication(sys.argv)
 pixmap = QPixmap("rsc/splash.png")
-pixmap = pixmap.scaledToWidth(app.screens()[0].geometry().width()//3)
+pixmap = pixmap.scaledToWidth(app.screens()[0].geometry().height()//3, Qt.TransformationMode.SmoothTransformation)
 
 splash = QSplashScreen(pixmap)
 splash.show()
 
-from core import advanced_translate, find_word, stem_sentence
+from config import Config
+from core import advanced_translate, collect, find_word, format_request, split_sentence, stem_sentence
 from widgets.generics import StickyScrollBar
 from widgets.interface import Writer_LineBlock, Reader_LineBlock, AdvancedTextEdit
 
 
-
 class MainWindow(QMainWindow):
-    lines: List[Writer_LineBlock]
-
     def __init__(self):
         super().__init__()
         
         self.setTitle()
-        self.setWindowIcon(QIcon("rsc/icon.png"))
+        self.setWindowIcon(QIcon("rsc/splash.png"))
+
+        self.current_file = None
+    
+    def autosaveEnabled(self):
+        pass
+
+    def loadFSR(self, file_path=None):
+        if not self.current_file and not file_path:
+            fileName, _ = QFileDialog.getOpenFileName(self, "Open FSR File", "", "FSR Files (*.fsr)")
+            if fileName:
+                self.current_file = fileName
+
+        elif file_path:
+            fileName = file_path
+        
+        else:
+            fileName = self.current_file
+        
+        if fileName:
+            self.setTitle()
+            return fileName
+    
+    def setTitle(self):
+        try:
+            self.setWindowTitle(f'Fassaar - {os.path.basename(self.current_file)}')
+        except:
+            self.setWindowTitle('Fassaar')
+
+    def getExportData(self):
+        pass
+
+    def saveFSR(self, file_path=None):
+        if not isinstance(file_path, str):
+            file_path = None
+
+        if not self.current_file and not file_path:
+            fileName, _ = QFileDialog.getSaveFileName(self, "Save FSR File", "", "FSR Files (*.fsr)")
+            if fileName:
+                self.current_file = fileName
+
+        elif file_path:
+            fileName = file_path
+        
+        else:
+            fileName = self.current_file
+
+        if fileName:
+            data = self.getExportData()
+
+            with open(fileName, 'w', encoding='utf-8') as file:
+                json.dump(data, file)
+
+            self.setTitle()
+
+
+
+class AdvancedWindow(MainWindow):
+    lines: List[Writer_LineBlock]
+
+    def __init__(self):
+        super().__init__()
 
         # Main vertical layout
         self.writer_widget = QWidget()
@@ -143,42 +209,27 @@ class MainWindow(QMainWindow):
         # Function to add a new line
         self.addLine()
         self.setStatusBar(self.statusbar)
-
-        self.current_file = None
-
-        if len(sys.argv) == 2:
-            self.loadFSR(sys.argv[1])
-        
-        for word in find_word('عمل', ''):
-            print(word)
+    
+    def autosaveEnabled(self):
+        return self.autosave.isChecked()
 
     def run(self):
-        if self.autosave.isChecked() and not self.current_file:
+        if self.autosaveEnabled() and not self.current_file:
             self.saveFSR()
 
         self.progress.setFormat('Shutting down WSL...')
-        # subprocess.Popen(
-        #     [f"wsl.exe", "--shutdown"],
-        #     stdout=subprocess.PIPE,
-        #     stderr=subprocess.PIPE,
-        #     creationflags=subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP
-        # )
         
-        subprocess.Popen(
-            [f"wsl.exe", "-d", "Ubuntu", "-u", "root", "service" , f"atom_brain", "stop"],
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            creationflags=subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP
-        )
+        silent_call(f"wsl.exe", "-d", "Ubuntu", "-u", "root", "service" , f"atom_brain", "stop")
         self.progress.setValue(0)
 
         def finalize(idx: int, txt: str):
             self.lines[idx].setText(1, txt)
+            self.lines[idx].time = time.time() - self.lines[idx].time
             self.lines[idx].t1.setDisabled(False)
             self.lines[idx].t1.applyTheme('success')
             QApplication.processEvents()
 
-            if self.autosave.isChecked():
+            if self.autosaveEnabled():
                 self.saveFSR()
         
         def intermediate(idx: int, text: str):
@@ -212,14 +263,10 @@ class MainWindow(QMainWindow):
         self.saveFSR()
 
         self.progress.setFormat('Starting WSL...')
-        subprocess.Popen(
-            [f"wsl.exe", "-d", "Ubuntu", "-u", "root", "service" , f"atom_brain", "start", '1'],
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            creationflags=subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP
-        )
+        silent_call(f"wsl.exe", "-d", "Ubuntu", "-u", "root", "service" , f"atom_brain", "start", '1')
         
         for i, line in enumerate(self.lines):
+            line.time = time.time()
             line.delete_button.setDisabled(True)
             progress += len(line.t2.toPlainText())
             self.progress.setValue(int(progress / total * 100))
@@ -282,7 +329,7 @@ class MainWindow(QMainWindow):
                 self.lastLine().setText(2, line)
                 self.lastLine().t1.setFixedHeight(self.lastLine().t2.height())
 
-        if self.autosave.isChecked():
+        if self.autosaveEnabled():
             self.saveFSR('autosave.fsr')
 
     def lastLine(self) -> Writer_LineBlock:
@@ -299,17 +346,13 @@ class MainWindow(QMainWindow):
 
         return line
 
-    def loadFSR(self, file_path=None):
-        if not self.current_file and not file_path:
-            fileName, _ = QFileDialog.getOpenFileName(self, "Open FSR File", "", "FSR Files (*.fsr)")
-            if fileName:
-                self.current_file = fileName
+    def cleanLines(self):
+        for line in self.lines:
+            line.deleteLater()
+        self.lines.clear()
 
-        elif file_path:
-            fileName = file_path
-        
-        else:
-            fileName = self.current_file
+    def loadFSR(self, file_path=None):
+        fileName = super().loadFSR(file_path)
         
         if fileName:
             self.cleanLines()
@@ -328,6 +371,9 @@ class MainWindow(QMainWindow):
 
                 if 'stem' in data:
                     line.stemmed_sentence = data['stem']
+                
+                if 'time' in data:
+                    line.time = data['time']
 
                 line.setText(2, data['arabic'])
 
@@ -336,47 +382,279 @@ class MainWindow(QMainWindow):
                     line.t1.applyTheme('success')
                     line.t1.setDisabled(False)
 
-            self.setTitle()
-    
-    def setTitle(self):
-        try:
-            self.setWindowTitle(f'Fassaar - {os.path.basename(self.current_file)}')
-        except:
-            self.setWindowTitle('Fassaar')
+    def getExportData(self):
+        return {
+            'base_rule': self.WT_rules.toPlainText(),
+            'lines': [l.export() for l in self.lines]
+        }
 
-    def saveFSR(self, file_path=None):
-        if not isinstance(file_path, str):
-            file_path = None
 
-        if not self.current_file and not file_path:
-            fileName, _ = QFileDialog.getSaveFileName(self, "Save FSR File", "", "FSR Files (*.fsr)")
-            if fileName:
-                self.current_file = fileName
+class MinimalWindow(MainWindow):
+    lines: Union[Line]
 
-        elif file_path:
-            fileName = file_path
+    def __init__(self):
+        super().__init__()
+        self.setWindowIcon(QIcon("rsc/splash_mini.png"))
+
+        widget = QWidget()
+
+        layout = QVBoxLayout()
+        layout.setContentsMargins(0, 0, 0, 0)
+        cols = QHBoxLayout()
+        cols.setContentsMargins(0, 0, 0, 0)
+        icon = QLabel()
+        pixmap = QPixmap("rsc/splash_mini.png")
+        pixmap = pixmap.scaledToHeight(100, Qt.TransformationMode.SmoothTransformation)
+        icon.setPixmap(pixmap)
+
+        self.statusText = QLabel('')
+        self.subStatusText = QLabel('')
         
+        self.progressBar = QProgressBar()
+        self.progressBar.setTextVisible(False)
+        self.subProgressBar = QProgressBar()
+        self.progressBar.setFixedHeight(20)
+        self.subProgressBar.setFixedHeight(20)
+        self.subProgressBar.setTextVisible(False)
+
+        cols.addWidget(icon, 0)
+        lines = QVBoxLayout()
+        lines.addWidget(self.statusText, 1)
+        lines.addWidget(self.subStatusText, 1)
+        lines.addWidget(self.progressBar, 1)
+        lines.addWidget(self.subProgressBar, 1)
+        cols.addLayout(lines, 1)
+
+        options = QVBoxLayout()
+        self.WC_after = QComboBox()
+        self.WC_after.addItems(['', 'Hibernate', 'Mail', 'Sound'])
+        self.WB_start = QPushButton('🖊 Run')
+        self.WB_detail = QPushButton('Details')
+        self.WB_detail.setCheckable(True)
+        self.WB_start.clicked.connect(self.run)
+        self.WB_start.setFixedHeight(45)
+        options.addWidget(self.WB_start)
+        options.addWidget(self.WC_after)
+        options.addWidget(self.WB_detail)
+        cols.addLayout(options, 0)
+        layout.addLayout(cols)
+
+        widget.setLayout(layout)
+        self.setCentralWidget(widget)
+        self.setFixedHeight(120)
+        self.setFixedWidth(500)
+
+        self.detail = QTextEdit()
+        self.detail.setReadOnly(True)
+        self.detail.setFixedHeight(90)
+        self.detail.hide()
+        self.WB_detail.clicked.connect(self.toggleDetail)
+        layout.addWidget(self.detail)
+
+        self.rule = ''
+        self.lines = []
+    
+    def toggleDetail(self, state:bool):
+        self.detail.setVisible(state)
+        self.setFixedHeight(220 if state else 120)
+
+    def run(self):
+        self.statusText.setText('Shutting down WSL...')
+        self.subStatusText.setText('')
+        
+        silent_call(f"wsl.exe", "-d", "Ubuntu", "-u", "root", "service" , f"atom_brain", "stop")
+        self.progressBar.setValue(0)
+        self.subProgressBar.setValue(0)
+
+        def finalize(idx: int, txt: str):
+            self.lines[idx].latin = txt
+            self.lines[idx].progress = 0
+            self.lines[idx].time = time.time() - self.lines[idx].start_time
+            self.subProgressBar.setValue(100)
+            self.detail.setPlainText(txt)
+            
+            QApplication.processEvents()
+
+            self.saveFSR()
+
+            if len(list(self.dones())) == len(self.lines):
+                filename = os.path.basename(self.current_file)
+                self.statusText.setText(f'Finished in {Line.human_readable_time(sum(l.time for l in self.lines))}')
+                self.subStatusText.setText('')
+                self.progressBar.setValue(100)
+                self.subProgressBar.setValue(100)
+                QApplication.processEvents()
+
+                if  self.WC_after.currentText() != '':
+                    if self.WC_after.currentText() == 'Hibernate':
+                        silent_call('shutdown', '/h')
+                        
+                    elif self.WC_after.currentText() == 'Mail':
+                        recipient_email = 'redacted@example.invalid'
+
+                        smtp_server = "ssl0.ovh.net"
+                        smtp_port = 587
+                        account = "redacted@example.invalid"
+                        password = "REDACTED"
+
+                        msg = MIMEMultipart()
+                        msg['From'] = account
+                        msg['To'] = recipient_email
+                        msg['Subject'] = f'🤖 {filename} translated !'
+                        msg.attach(MIMEText(f'<h1>{filename} done</h1><p>{len(self.lines)} lines finished in {Line.human_readable_time(sum(l.time for l in self.lines))}.</p>', 'html'))
+
+                        server = smtplib.SMTP(smtp_server, smtp_port)
+                        server.ehlo()
+                        server.starttls()
+                        server.ehlo()
+                        server.login(account, password)
+
+                        server.sendmail(account, recipient_email, msg.as_string())
+                        server.quit()
+        
+        def intermediate(idx:int, text: str):
+            self.lines[idx].progress = 0
+            self.statusText.setText(f'Translating line {idx+1} to French...\tETL : {self.get_ETL()}')
+            self.subStatusText.setText('...')
+            self.subProgressBar.setValue(0)
+
+            QApplication.processEvents()
+
+        def progression(idx:int, text: str):
+            self.lines[idx].progress += len(text)
+            self.subStatusText.setText(f'Writing ({self.lines[idx].progress})...')
+            self.subProgressBar.setValue(self.lines[idx].progress)
+
+            QApplication.processEvents()
+
+        totalchars = sum(len(line.arabic) for line in self.lines)
+        progress_chars = 0
+        self.statusText.setText('Stemming...')
+
+        for i, line in enumerate(self.lines):
+            self.statusText.setText(f'Stemming ({i+1}/{len(self.lines)})...')
+            self.subStatusText.setText(f'{progress_chars} / {totalchars}')
+            self.progressBar.setValue(int(i / len(self.lines) * 100))
+            QApplication.processEvents()
+            
+            if line.stemmed_sentence or len(line.latin):
+                continue
+            
+            line.stemmed_sentence = stem_sentence(line.arabic)
+            progress_chars += len(line.arabic)
+
+        self.saveFSR()
+
+        self.statusText.setText('Starting WSL...')
+        silent_call(f"wsl.exe", "-d", "Ubuntu", "-u", "root", "service" , f"atom_brain", "start", '1')
+                
+        for i, line in enumerate(self.lines):
+            self.statusText.setText(f'Translating line {i+1} to English...\tETL : {self.get_ETL()}')
+            self.progressBar.setValue(int(i / len(self.lines) * 100))
+            self.subStatusText.setText(f'...')
+            self.subProgressBar.setValue(0)
+            self.subProgressBar.setMaximum(len(line.arabic) * 2)
+            QApplication.processEvents()
+            
+            if len(line.latin):
+                continue
+
+            line.start_time = time.time()
+
+            _, cleaned_sentence, words = split_sentence(line.arabic, line.stemmed_sentence)
+            collection = collect(words, cleaned_sentence)
+            content = format_request(collection, cleaned_sentence, self.rule)
+
+            line.tokens = LLM_Process.get_token_count(content)
+
+            context_size = min(line.tokens, Config.LLM['max_ctx_size'])
+
+            advanced_translate(
+                line.arabic,
+                stemmed_sentence=line.stemmed_sentence,
+                output_fn=partial(finalize, i),
+                writing_fn=partial(progression, i),
+                intermediate_fn=partial(intermediate, i),
+                intermediate_writing_fn=partial(progression, i),
+                lang='french',
+                base_rules=self.rule,
+                context_size=context_size
+            )
+
+    def dones(self):
+        return (l for l in self.lines if len(l.latin))
+
+    def get_ETL(self):
+        dones = sum(len(l.arabic) for l in self.dones())
+        total_time = sum(l.time for l in self.dones())
+        if dones:
+            return Line.human_readable_time((total_time / dones) * sum(len(l.arabic) for l in self.lines) - total_time)
         else:
-            fileName = self.current_file
+            return '-'
+
+    def loadFSR(self, file_path=None):
+        fileName = super().loadFSR(file_path)
 
         if fileName:
-            data = {
-                'base_rule': self.WT_rules.toPlainText(),
-                'lines': [l.export() for l in self.lines]
-            }
-            with open(fileName, 'w', encoding='utf-8') as file:
-                json.dump(data, file)
+            datas = json.load(open(fileName, 'r', encoding='utf-8'))
+            self.rule = datas['base_rule']
+            total_time = 0
+            dones = 0
 
-            self.setTitle()
+            for data in datas['lines']:
+                if isinstance(data, list):
+                    data = {
+                        'latin': data[0],
+                        'arabic': data[1],
+                    }
 
-    def cleanLines(self):
-        for line in self.lines:
-            line.deleteLater()
-        self.lines.clear()
+                line = Line(data['arabic'], data['latin'])
+                if len(line.latin):
+                    dones += 1
+                
+                if 'stem' in data:
+                    line.stemmed_sentence = data['stem']
+                
+                if 'time' in data:
+                    line.time = data['time']
+                    if data['time'] > 0:
+                        total_time += data['time']
+
+                if 'tokens' in data:
+                    line.tokens = data['tokens']
+                
+                self.lines.append(line)
+            
+            self.statusText.setText(f'Loaded {os.path.basename(fileName)} ({dones}/{len(self.lines)})')
+            if total_time >= 0:
+                self.subStatusText.setText(f'{Line.human_readable_time(total_time)}\tETL : {self.get_ETL()}')
+            
+    
+    def getExportData(self):
+        return {
+            'base_rule': self.rule,
+            'lines': [l.export() for l in self.lines]
+        }
 
 
-window = MainWindow()
+# sys.argv.append('minimal')
+
+if 'minimal' in sys.argv:
+    window = MinimalWindow()
+else:
+    window = AdvancedWindow()
 window.show()
+
+argv = sys.argv[1:]
+try:
+    argv.remove('minimal')
+except ValueError:
+    pass
+
+if len(argv):
+    window.loadFSR(argv[0])
+elif 'minimal' in sys.argv:
+    window.loadFSR()
 
 splash.hide()
 sys.exit(app.exec())
