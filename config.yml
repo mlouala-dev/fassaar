@@ -25,16 +25,16 @@ LLM:
   mirostat: 2
   max_reroll: 3
   repeat_max_count: 3
-  temperature: 0.7
-  max_ctx_size: 16000
+  temperature: 0.5
+  max_ctx_size: 32768
   timeout: 600
-  memory_length: 1
+  memory_length: 5
 
 General:
   debug: false
   debug_path: .debug
   flush_log: false
-  log_level: INFO
+  log_level: WARNING
   log_path: app.log
   autostart: true
   host: localhost

@@ -1,4 +1,6 @@
 files/
 files/*
+crawl/
+crawl/*
 temp_*
 output/

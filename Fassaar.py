@@ -6,6 +6,7 @@ import smtplib
 import sys
 import os
 import time
+import traceback
 from typing import List, Union
 
 from PyQt6.QtWidgets import *
@@ -39,6 +40,16 @@ class MainWindow(QMainWindow):
 
         self.current_file = None
     
+    def startWSL(self):
+        silent_call(f"wsl.exe", "-d", "Ubuntu", "-u", "root", "service" , f"atom_brain", "start", '1', 'fassaar')
+
+    def stopWSL(self):
+        silent_call(f"wsl.exe", "-d", "Ubuntu", "-u", "root", "service" , f"atom_brain", "stop")
+
+    def errorMessage(self, e:Exception):
+        tb = ''.join(traceback.format_exception(e))
+        QMessageBox.critical(None, "Error", f"An error occured :\n\n {tb}")
+
     def autosaveEnabled(self):
         pass
 
@@ -219,7 +230,7 @@ class AdvancedWindow(MainWindow):
 
         self.progress.setFormat('Shutting down WSL...')
         
-        silent_call(f"wsl.exe", "-d", "Ubuntu", "-u", "root", "service" , f"atom_brain", "stop")
+        self.stopWSL()
         self.progress.setValue(0)
 
         def finalize(idx: int, txt: str):
@@ -233,6 +244,7 @@ class AdvancedWindow(MainWindow):
                 self.saveFSR()
         
         def intermediate(idx: int, text: str):
+            print(text)
             self.lines[idx].t1.clear()
             QApplication.processEvents()
 
@@ -263,7 +275,7 @@ class AdvancedWindow(MainWindow):
         self.saveFSR()
 
         self.progress.setFormat('Starting WSL...')
-        silent_call(f"wsl.exe", "-d", "Ubuntu", "-u", "root", "service" , f"atom_brain", "start", '1')
+        self.startWSL()
         
         for i, line in enumerate(self.lines):
             line.time = time.time()
@@ -277,17 +289,31 @@ class AdvancedWindow(MainWindow):
             
             self.W_writer_scrollArea.ensureWidgetVisible(line, yMargin=50)
             QApplication.processEvents()
+            
+            _, cleaned_sentence, words = split_sentence(line.t2.toPlainText(), line.stemmed_sentence)
+            collection = collect(words, cleaned_sentence)
+            content = format_request(collection, cleaned_sentence, self.WT_rules.toPlainText())
+            
+            try:
+                line.tokens = LLM_Process.get_token_count(content)
+
+            except Exception as e:
+                self.errorMessage(e)
+
+            context_size = min(line.tokens, Config.LLM['max_ctx_size'])
 
             advanced_translate(
                 line.t2.toPlainText(),
                 stemmed_sentence=line.stemmed_sentence,
                 # process_flow=True,
                 output_fn=partial(finalize, i),
+                error_fn=self.errorMessage,
                 writing_fn=partial(progression, i),
                 intermediate_fn=partial(intermediate, i),
                 intermediate_writing_fn=partial(progression, i),
                 lang='french',
-                base_rules=self.WT_rules.toPlainText()
+                base_rules=self.WT_rules.toPlainText(),
+                context_size=context_size
             )
 
     def tabChanged(self, tabIndex: int):
@@ -315,6 +341,11 @@ class AdvancedWindow(MainWindow):
 
                 self.reader_lines.append(reader_line)
                 reader_line.updateSizes()
+
+            QApplication.processEvents()
+
+            for line in self.reader_lines:
+                line.updateSizes()
 
     def pastingText(self):
         clipboard = QGuiApplication.clipboard()
@@ -462,7 +493,7 @@ class MinimalWindow(MainWindow):
         self.statusText.setText('Shutting down WSL...')
         self.subStatusText.setText('')
         
-        silent_call(f"wsl.exe", "-d", "Ubuntu", "-u", "root", "service" , f"atom_brain", "stop")
+        self.stopWSL()
         self.progressBar.setValue(0)
         self.subProgressBar.setValue(0)
 
@@ -546,7 +577,7 @@ class MinimalWindow(MainWindow):
         self.saveFSR()
 
         self.statusText.setText('Starting WSL...')
-        silent_call(f"wsl.exe", "-d", "Ubuntu", "-u", "root", "service" , f"atom_brain", "start", '1')
+        self.startWSL()
                 
         for i, line in enumerate(self.lines):
             self.statusText.setText(f'Translating line {i+1} to English...\tETL : {self.get_ETL()}')
@@ -578,7 +609,8 @@ class MinimalWindow(MainWindow):
                 intermediate_writing_fn=partial(progression, i),
                 lang='french',
                 base_rules=self.rule,
-                context_size=context_size
+                context_size=context_size,
+                error_fn=self.errorMessage
             )
 
     def dones(self):

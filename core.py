@@ -1,5 +1,4 @@
 import re
-import subprocess
 from typing import List, AnyStr, Union, Generator, Any
 
 from logger import LOG_INFO, LOG_WARNING
@@ -11,7 +10,7 @@ from virtual.llm import StandAlone
 
 
 class _Memory:
-    default_system_rule = "You answer the best you can in english language without any explanation except the translated text."
+    default_system_rule = "You answer the best you can in french language without any explanation except the translated text."
     def __init__(self):
         self.english = [{
             'role': 'system',
@@ -103,26 +102,36 @@ def collect(words, cleaned_sentence):
 
             elif right_word:
                 collection[right_word.word] = explanation
+    
+    return collection
 
 
-def format_request(collection, cleaned_sentence, base_rules=""):
-    return f"""Here are the definition of arabic words in english language, the definitions follows this scheme : ```{{`arabic_word`:{{`meanings`:[...], `references`: [...]}}}}```, the `references` refers to whats is explained in `meanings` section. If the arabic word has multiple meanings, pick the most adapted one depending on the context of the sentence and previous ones.
+def format_request(collection=None, cleaned_sentence='', base_rules=""):
+    if collection:
+        result = f"""Here are the definition of arabic words in english language, the definitions follows this scheme : ```{{`arabic_word`:{{`meanings`:[...], `references`: [...]}}}}```, the `references` refers to whats is explained in `meanings` section. If the arabic word has multiple meanings, pick the most adapted one depending on the context of the sentence and previous ones.
 Definitions : 
 ```
 {collection}
 ```
-
-Translate the best you can the following text in english language using the definitions above :
+Translate the best you can the following text in french language using the definitions above :
 ```
 {cleaned_sentence}
 ```
 {("ALWAYS keep in mind that :" + base_rules) if len(base_rules) else ''}
-Do NOT explain your translation, only provide the translated text in english.
+Do NOT explain your translation, only provide the translated text in french.
 NEVER omit a part of the original arabic text and translate everything.
 """
+    else:
+        result = f"""
+Translate the best you can the following text in french language :
+```
+{cleaned_sentence}
+```
+"""
+    return result
 
 
-def advanced_translate(sentence:str, output_fn:callable, writing_fn:callable, intermediate_writing_fn:callable, intermediate_fn:callable, lang:str, process_flow=False, stem=True, stemmed_sentence=None, diacritize=False, base_rules=None, context_size=-1) -> str:
+def advanced_translate(sentence:str, output_fn:callable, writing_fn:callable, intermediate_writing_fn:callable, intermediate_fn:callable, error_fn:callable, lang:str, process_flow=False, stem=True, stemmed_sentence=None, diacritize=False, base_rules=None, context_size=-1) -> str:
     if diacritize:
         from farasa.diacratizer import FarasaDiacritizer 
         diacritizer = FarasaDiacritizer()
@@ -136,79 +145,46 @@ def advanced_translate(sentence:str, output_fn:callable, writing_fn:callable, in
     _, cleaned_sentence, words = split_sentence(sentence, stemmed_sentence)
 
     if process_flow:
-        silent_call(f"wsl.exe", "-d", "Ubuntu", "-u", "root", "service" , f"atom_brain", "start", '1')
+        silent_call(f"wsl.exe", "-d", "Ubuntu", "-u", "root", "service" , f"atom_brain", "start", '1', 'fassaar')
 
     collection = collect(words, cleaned_sentence)
 
     llm_parameters = {
-        "temperature": 0.1,
+        "temperature": Config.LLM['temperature'],
         "repeat-penalty": 1.05,
         # "n-predict": len(txt) * 2,
-        "mirostat": 0,
+        "mirostat": Config.LLM['mirostat'],
     }
     if context_size > 0:
         llm_parameters['ctx-size'] = context_size
 
     def finalize(txt:str):
         txt = clean_strips.sub('', txt)
-        MEMORY.internal.append(
+        MEMORY.english.extend([
+            {
+                'role': 'user',
+                'content': format_request(None, cleaned_sentence, base_rules)
+            },
             {
                 'role': 'assistant',
                 'content': txt
-            }
-        )
-
+            },
+        ])
         output_fn(txt)
-
         if process_flow:
             silent_call(f"wsl.exe", "--shutdown")
-
-
-    def final_translation(txt:str):
-        txt = clean_strips.sub('', txt)
-        LOG_WARNING('translated to english: ', txt)
-
-        intermediate_fn(txt)
-
-        MEMORY.english.append(
-            {
-                'role': 'assistant',
-                'content': txt
-            }
-        )
-        MEMORY.internal.append(
-                {
-                    'role': 'user',
-                    'content': f'''translate in {lang} the following text :
-```
-{txt}
-```
-Do NOT explain your translation, only provide the translated text.
-NEVER add note after your translation.
-'''
-})
     
-        StandAlone(
-            MEMORY.getInternal(),
-            llm_parameters=llm_parameters,
-            finished_callback=finalize,
-            writing_callback=writing_fn,
-            limit=len(txt) * 2,
-            autorun=True
-        )
-
-
-    MEMORY.english.append({
-        'role': 'user',
-        'content': format_request(collection, cleaned_sentence, base_rules)
-    })
-
     StandAlone(
-        MEMORY.getEnglish(),
+        [MEMORY.english[0], {
+            'role': 'user',
+            'content': format_request(collection, cleaned_sentence, base_rules)
+        }],
         llm_parameters=llm_parameters,
         # finished_callback=partial(commit, SRC_WORD, plain_text, definition),
+        error_callback=error_fn,
         writing_callback=intermediate_writing_fn,
-        finished_callback=final_translation,
+        finished_callback=finalize,
         limit=len(cleaned_sentence) * 3,
         autorun=True
     )
+

@@ -73,6 +73,8 @@ class Word:
                                     answer = self.find_in_reference(word_infos['senses'])
                                     if answer:
                                         result['references'][num] = answer
+                                    else:
+                                        result["references"][num] = Word(clean(word), self.root, word_infos['type'], word_infos['senses'], lexicon=self.lexicon).explain(recursive=recursive + 1)
                                     break
                             # print(digits_numbers.match(ref).group())
                             
@@ -86,6 +88,8 @@ class Word:
                         answer = self.find_in_reference(w.senses)
                         if answer:
                             result['references'][w.word] = answer
+                        else:
+                            result["references"][w.word] = w.explain(recursive=recursive + 1)
                         # result["references"][w.word] = w.explain(recursive=recursive + 1)
                         # result += '\n\t'
                         # result += lexicon_words[arabic_harakat_tail.sub('', ref)].explain(recursive=False)

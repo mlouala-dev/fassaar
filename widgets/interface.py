@@ -140,6 +140,9 @@ class Reader_LineBlock(LineBlock):
         main_layout = QHBoxLayout()
         line_layout = QVBoxLayout()
 
+        self.arabic_text_state = False
+        self.t2.setVisible(self.arabic_text_state)
+
         self.t3 = AdvancedTextEdit()
         self.t3.setFont(self.arabic_font)
         self.t3.applyTheme('waiting')
@@ -154,6 +157,11 @@ class Reader_LineBlock(LineBlock):
         self.stemmed_sentence = None
         self.cleaned_sentence = ''
 
+        self.arabic_button = QPushButton("👁️‍🗨️")
+        self.arabic_button.setFlat(True)
+        self.arabic_button.setFixedWidth(20)
+        self.arabic_button.clicked.connect(self.toggleArabic)
+
         self.help_button = QPushButton("💡")
         self.help_button.setFlat(True)
         self.help_button.setFixedWidth(20)
@@ -165,9 +173,14 @@ class Reader_LineBlock(LineBlock):
 
         main_layout.addLayout(line_layout)
         main_layout.addWidget(self.help, 0, alignment=Qt.AlignmentFlag.AlignTop)
+        main_layout.addWidget(self.arabic_button, 0, alignment=Qt.AlignmentFlag.AlignTop)
         main_layout.addWidget(self.help_button, 0, alignment=Qt.AlignmentFlag.AlignTop)
 
         self.setLayout(main_layout)
+
+    def toggleArabic(self):
+        self.arabic_text_state = not self.arabic_text_state
+        self.t2.setVisible(self.arabic_text_state)
 
     def getWordDefinition(self, word) -> list:
         result = []
@@ -208,22 +221,22 @@ class Reader_LineBlock(LineBlock):
     def getHelp(self):
         if self.help.isHidden():
             self.help.setFixedWidth(self.width() // 3)
+            self.stemmed_sentence = stem_sentence(self.t2.toPlainText())
+            self.t3.setPlainText(self.stemmed_sentence)
+
             self.t3.show()
             self.t2.hide()
-            
-            if not self.stemmed_sentence:
-                self.stemmed_sentence = stem_sentence(self.t2.toPlainText())
-                self.t3.setPlainText(self.stemmed_sentence)
             
             _, cleaned_sentence, __ = split_sentence(self.t2.toPlainText(), self.stemmed_sentence)
             self.cleaned_sentence = cleaned_sentence
 
             self.help.show()
             self.updateSizes()
-            QApplication.processEvents()
             self.help.setFixedHeight(self.height())
         else:
             self.help.hide()
+            self.t2.setVisible(self.arabic_text_state)
+        QApplication.processEvents()
 
     def updateSizes(self):
         self.t3.updateSize()

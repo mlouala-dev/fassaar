@@ -208,7 +208,7 @@ class StandAlone(LLM_Process):
                 self.finished_callback(result)
                 self.terminate = True
             else:
-                self.llm_params['temperature'] += .2
+                self.llm_params['temperature'] += .1
                 self.reroll += 1
                 self.run()
 
