@@ -22,10 +22,11 @@ LLM:
     top_p: 0.95
     typical_p: 1
   grammar: None
-  mirostat: 2
+  mirostat: 0
   max_reroll: 3
   repeat_max_count: 3
   temperature: 0.5
+  # max_ctx_size: 16384
   max_ctx_size: 32768
   timeout: 600
   memory_length: 5

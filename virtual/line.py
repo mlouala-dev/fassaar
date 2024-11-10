@@ -1,6 +1,9 @@
-from datetime import timedelta
+import re
 
 from logger import LOG_INFO
+
+class Regex:
+    all_spaces = re.compile('\s+')
 
 
 class Line:
@@ -44,3 +47,8 @@ class Line:
         time_str += f" {int(minutes)}m {int(seconds)}s"
         
         return time_str
+
+    @staticmethod
+    def precleaning(text:str):
+        text = Regex.all_spaces.sub(' ', text)
+        return text

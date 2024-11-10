@@ -1,3 +1,4 @@
+from functools import partial
 from PyQt6.QtWidgets import *
 from PyQt6.QtCore import *
 from PyQt6.QtGui import *
@@ -8,6 +9,10 @@ from config import Config
 
 class AdvancedTextEdit(QTextEdit):
     pasteEvent = pyqtSignal()
+    modified = pyqtSignal(str)
+    tabEvent = pyqtSignal(bool)
+    textUpdated = pyqtSignal(str)
+    
     theme = dict(
         default={
             'bg': '#092030',
@@ -36,7 +41,9 @@ class AdvancedTextEdit(QTextEdit):
         },
     )
 
-    def __init__(self):
+    def __init__(self, reactive=False):
+        self.reactive = reactive
+        
         super().__init__()
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.MinimumExpanding)
         self.setAcceptRichText(False)
@@ -45,8 +52,13 @@ class AdvancedTextEdit(QTextEdit):
         self.verticalScrollBar().setVisible(False)
         self.horizontalScrollBar().setVisible(False)
         self.setContentsMargins(0, 0, 0, 0)
+        
         self.textChanged.connect(self.updateSize)
+        self.textChanged.connect(self.updateText)
 
+    def updateText(self):
+        self.textUpdated.emit(self.toPlainText())
+        
     def updateSize(self, new_width=None):
         new_width = self.width()
 
@@ -63,11 +75,25 @@ class AdvancedTextEdit(QTextEdit):
     def keyPressEvent(self, event):
         key = event.key()
         modifiers = QApplication.keyboardModifiers()
-
-        if key == Qt.Key.Key_V and modifiers & Qt.KeyboardModifier.ControlModifier:
-            self.pasteEvent.emit()
+        
+        if key == Qt.Key.Key_Tab:
+            self.tabEvent.emit(False)
+        elif key == Qt.Key.Key_Backtab and bool(modifiers & Qt.KeyboardModifier.ShiftModifier):
+            self.tabEvent.emit(True)
         else:
-            super().keyPressEvent(event)
+            if not self.reactive:
+                super().keyPressEvent(event)
+            else:
+                if key == Qt.Key.Key_V and modifiers & Qt.KeyboardModifier.ControlModifier:
+                    self.pasteEvent.emit()
+                elif key == Qt.Key.Key_Return or key == Qt.Key.Key_Enter:
+                    self.modified.emit('return')
+                elif key == Qt.Key.Key_Backspace:
+                    self.modified.emit('backspace')
+                elif key == Qt.Key.Key_Delete:
+                    self.modified.emit('delete')
+                else:
+                    super().keyPressEvent(event)
 
 
 class LineBlock(QFrame):
@@ -77,17 +103,18 @@ class LineBlock(QFrame):
         super().__init__(parent)
         self.setContentsMargins(0, 0, 0, 0)
         
+        self.tokens = -1
         # Create two text areas
-        self.t1 = AdvancedTextEdit()
+        self.t1 = AdvancedTextEdit(reactive=False)
         self.t1.setDisabled(True)
         self.t1.setFont(self.latin_font)
         self.t1.applyTheme('waiting')
 
-        self.t2 = AdvancedTextEdit()
+        self.t2 = AdvancedTextEdit(reactive=True)
         self.t2.setFont(self.arabic_font)
         self.t2.applyTheme('default')
     
-    def export(self):
+    def export(self) -> dict:
         return {
             'latin': self.t1.toPlainText(), 
             'arabic': self.t2.toPlainText()
@@ -99,27 +126,41 @@ class LineBlock(QFrame):
     
     def setText(self, index: int, text: str):
         self.__getattribute__(f't{index}').setPlainText(text)
-
-
+    
+    def text(self, index: int) -> str:
+        return self.__getattribute__(f't{index}').toPlainText()
+    
+    
 class Writer_LineBlock(LineBlock):
+    tabEvent = pyqtSignal(int, bool)
+    
     def __init__(self, parent=None):
         super().__init__(parent)
+        self.t1.tabEvent.connect(partial(self.tabEvent.emit, 1))
+        self.t2.tabEvent.connect(partial(self.tabEvent.emit, 2))
+        self.t1.textUpdated.connect(self.updateRunButton)
         line_layout = QHBoxLayout()
 
         self.stemmed_sentence = None
         self.time = -1
-
+        
         self.delete_button = QPushButton("❌")
         self.delete_button.setFlat(True)
         self.delete_button.setFixedWidth(20)
-
+        
+        self.run_button = QPushButton("▶")
+        self.run_button.setFlat(True)
+        self.run_button.setFixedWidth(20)
+        
         self.delete_button.clicked.connect(self.deleteLater)
 
         line_layout.addWidget(self.t1)
         line_layout.addWidget(self.t2)
+        line_layout.addWidget(self.run_button)
         line_layout.addWidget(self.delete_button)
         line_layout.setAlignment(self.t1, Qt.AlignmentFlag.AlignTop)
         line_layout.setAlignment(self.t2, Qt.AlignmentFlag.AlignTop)
+        line_layout.setAlignment(self.run_button, Qt.AlignmentFlag.AlignTop)
         line_layout.setAlignment(self.delete_button, Qt.AlignmentFlag.AlignTop)
 
         self.setLayout(line_layout)
@@ -132,6 +173,9 @@ class Writer_LineBlock(LineBlock):
             result['time'] = self.time
             
         return result
+
+    def updateRunButton(self):
+        self.run_button.setVisible(len(self.text(1).strip()) == 0)
 
 
 class Reader_LineBlock(LineBlock):

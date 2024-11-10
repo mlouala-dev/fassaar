@@ -1,3 +1,4 @@
+import socket
 import re
 import requests
 import json
@@ -5,6 +6,26 @@ from PyQt6.QtCore import QRunnable, pyqtSignal, QObject
 
 from config import Config
 from logger import LOG_INFO, LOG_ERROR, LOG_WARNING
+
+
+def is_host_reachable(ip=Config.General['host'], port=Config.General['port'], protocol=Config.General['protocol']):
+    if protocol == 'socket':
+        s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        s.settimeout(0.1)
+        try:
+            s.connect((ip, int(port)))
+            s.shutdown(2)
+            return True
+        except:
+            return False
+    elif protocol == 'requests':
+        try:
+            url = f"http://{ip}:{port}"
+            res = requests.get(url, timeout=1)
+        except:
+            return False
+        else:
+            return res.status_code == 200
 
 
 class WorkerSignals(QObject):

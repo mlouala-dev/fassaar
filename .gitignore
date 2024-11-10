@@ -4,3 +4,4 @@ crawl/
 crawl/*
 temp_*
 output/
+finetune.db
