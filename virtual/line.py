@@ -30,6 +30,12 @@ class Line:
         
         return result
 
+    def text(self, index:int):
+        if index == 1:
+            return self.latin
+        else:
+            return self.arabic
+    
     @staticmethod
     def human_readable_time(time:int):
         # Convertir les millisecondes en secondes
@@ -47,7 +53,7 @@ class Line:
         time_str += f" {int(minutes)}m {int(seconds)}s"
         
         return time_str
-
+    
     @staticmethod
     def precleaning(text:str):
         text = Regex.all_spaces.sub(' ', text)

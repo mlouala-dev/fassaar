@@ -14,20 +14,28 @@ from PyQt6.QtWidgets import *
 from PyQt6.QtCore import *
 from PyQt6.QtGui import *
 
+from config import Config
 from logger import LOG_INFO
 from rsc.generics import silent_call
 from virtual.line import Line
 from virtual.llm import LLM_Process, is_host_reachable
 
+
 app = QApplication(sys.argv)
-pixmap = QPixmap("rsc/splash.png")
-pixmap = pixmap.scaledToWidth(app.screens()[0].geometry().height()//3, Qt.TransformationMode.SmoothTransformation)
+pixmap = QPixmap(Config.getLocalPath('rsc', 'splash.png'))
+pixmap = pixmap.scaledToWidth(
+    app.screens()[0].geometry().height()//3,
+    Qt.TransformationMode.SmoothTransformation
+)
 
 splash = QSplashScreen(pixmap)
 splash.show()
 
-from config import Config
-from core import advanced_translate, collect, find_word, format_request, split_sentence, stem_sentence
+POOL = QThreadPool()
+POOL.setMaxThreadCount(Config.General['stem_pool_len'])
+
+
+from core import Stemmer, advanced_translate, collect, format_request, split_sentence, stem_sentence
 from widgets.generics import StickyScrollBar
 from widgets.interface import Writer_LineBlock, Reader_LineBlock, AdvancedTextEdit
 
@@ -37,9 +45,10 @@ class MainWindow(QMainWindow):
     
     def __init__(self):
         super().__init__()
+        self.WSLLock = is_host_reachable()
         
         self.setTitle()
-        self.setWindowIcon(QIcon("rsc/splash.png"))
+        self.setWindowIcon(QIcon(Config.getLocalPath('rsc', 'splash.png')))
         
         saveAction = QAction('Save', self)  
         saveAction.setShortcut("Ctrl+S")
@@ -52,14 +61,38 @@ class MainWindow(QMainWindow):
         self.addActions([saveAction, loadAction])
 
         self.current_file = None
+        self.stem_list = {
+            'counter': 0,
+            'total': 0
+        }
+        
+        if not os.path.exists(Config.General['finetune_db']):
+            Config.modify('General', 'finetune_db', Config.getLocalPath('finetune.db'))
+            
+            if os.path.exists(Config.getLocalPath('finetune.db')):
+                db = sqlite3.connect(Config.getLocalPath('finetune.db'))
+                cur = db.cursor()
+                cur.execute('''CREATE TABLE `finetune` (`id` INTEGER PRIMARY KEY AUTOINCREMENT UNIQUE NOT NULL, `arabic` TEXT UNIQUE, `latin` TEXT)''')
+                db.commit()
+                db.close()
     
     def startWSL(self):
-        if not is_host_reachable():
-            silent_call(f"wsl.exe", "-d", "Ubuntu", "-u", "root", "service" , f"atom_brain", "start", '1', 'fassaar')
+        if not self.WSLLock:
+            self.WSLLock = True
+            # print('starting wsl..')
+            silent_call(
+                f"wsl.exe", "-d", "Ubuntu", "-u", "root", "service" , f"atom_brain", "start",
+                '--mode', str(Config.General['mode']),
+                '--cells', str(Config.General['cells']),
+                '--gpu', str(Config.General['gpu_layers']),
+                '--ctx', str(Config.General['ctx_size']),
+            )
 
     def stopWSL(self):
-        if is_host_reachable():
+        if self.WSLLock:
+            # print('dying')
             silent_call(f"wsl.exe", "-d", "Ubuntu", "-u", "root", "service" , f"atom_brain", "stop")
+            self.WSLLock = False
 
     def errorMessage(self, e:Exception):
         tb = ''.join(traceback.format_exception(e))
@@ -116,14 +149,18 @@ class MainWindow(QMainWindow):
                 source = {line['arabic']:line['latin'] for line in json.load(open(fileName, 'r', encoding='utf-8'))['lines']}
                 dest = {line['arabic']:line['latin'] for line in data['lines']}
                 
-                diffs = {key:dest[key] for key in filter(lambda x: len(source[x]), (k for k in source.keys())) if source[key] != dest[key]}
+                try:
+                    diffs = {key:dest[key] for key in filter(lambda x: len(source[x]), (k for k in source.keys())) if source[key] != dest[key]}
+                    
+                except KeyError:
+                    diffs = {}
                 
                 if len(diffs):
                     LOG_INFO(f'Found {len(diffs)} differences between source and destination, updating finetuning db...')
                     
                     step = 0
                     steps = 100 // len(diffs)
-                    db = sqlite3.connect(f"finetune.db")
+                    db = sqlite3.connect(Config.General['finetune_db'])
                     cur = db.cursor()
                     
                     for arabic, latin in diffs.items():
@@ -146,6 +183,32 @@ class MainWindow(QMainWindow):
 
             self.setTitle()
 
+    def getEmptyLines(self) -> List[Writer_LineBlock]:
+        return [line for line in self.lines if not len(line.text(1))]
+
+    def getNonStemmedLines(self) -> List[Writer_LineBlock]:
+        return [line for line in self.lines if not line.stemmed_sentence]
+    
+    def stemAllLines(self):
+        self.stem_list['counter'] = 0
+        
+        def done(line: Writer_LineBlock, stemmed_sentence:str):
+            self.stem_list['counter'] += 1
+            self.progressBar.setValue(int(self.stem_list['counter'] / self.stem_list['total'] * 100))
+            
+            if self.__class__ is AdvancedWindow:
+                self.progressBar.setFormat(f'{self.stem_list['counter']}/{self.stem_list['total']} ({int(self.stem_list['counter']/self.stem_list['total']*100)}%)')
+                self.W_writer_scrollArea.ensureWidgetVisible(line, yMargin=50)
+            
+            QApplication.processEvents()
+            
+            line.stemmed_sentence = stemmed_sentence
+        
+        for line in self.getNonStemmedLines():
+            self.stem_list['total'] += 1
+            POOL.start(Stemmer(line.text(2), partial(done, line)))
+            
+        POOL.waitForDone()
 
 class AdvancedWindow(MainWindow):
     lines: List[Writer_LineBlock]
@@ -247,13 +310,13 @@ class AdvancedWindow(MainWindow):
         self.reader_lines = []
 
         self.statusbar = QStatusBar()
-        self.progress = QProgressBar()
-        self.progress.setValue(0)
-        self.progress.setTextVisible(True)
-        self.progress.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
-        self.progression.connect(self.progress.setValue)
+        self.progressBar = QProgressBar()
+        self.progressBar.setValue(0)
+        self.progressBar.setTextVisible(True)
+        self.progressBar.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+        self.progression.connect(self.progressBar.setValue)
 
-        self.statusbar.addWidget(self.progress)
+        self.statusbar.addWidget(self.progressBar)
 
         # Connect the button to the add_line function
         add_button.clicked.connect(self.addLine)
@@ -275,41 +338,42 @@ class AdvancedWindow(MainWindow):
         if self.autosaveEnabled() and not self.current_file:
             self.saveFSR()
 
-        self.progress.setFormat('Shutting down WSL...')
-        self.progress.setValue(0)
+        self.progressBar.setFormat('Shutting down WSL...')
+        self.progressBar.setValue(0)
         self.stopWSL()
 
         total = sum(map(lambda x: len(x.text(2)), self.lines))
         progress = 0
 
-        for i, line in enumerate(self.lines):
-            line.updateSizes()
-            progress += len(line.text(2))
-            self.progress.setValue(int(progress / total * 100))
-            self.progress.setFormat(f'{progress}/{total} ({int(progress/total*100)}%)')
+        # for i, line in enumerate(self.lines):
+            # progress += len(line.text(2))
+            # self.progress.setValue(int(progress / total * 100))
+            # self.progress.setFormat(f'{progress}/{total} ({int(progress/total*100)}%)')
             
-            if line.stemmed_sentence or len(line.text(1)):
-                continue
+            # if line.stemmed_sentence or len(line.text(1)):
+            #     continue
             
-            self.W_writer_scrollArea.ensureWidgetVisible(line, yMargin=50)
-            QApplication.processEvents()
+            # self.W_writer_scrollArea.ensureWidgetVisible(line, yMargin=50)
+            # QApplication.processEvents()
 
-            line.stemmed_sentence = stem_sentence(line.text(2))
-            line.t1.applyTheme('pending')
-            
+            # line.stemmed_sentence = stem_sentence(line.text(2))
+            # line.t1.applyTheme('pending')
+        self.progressBar.setFormat('Stemming...')
+        self.stemAllLines()
+        
         progress = 0
         
         self.saveFSR()
 
-        self.progress.setFormat('Starting WSL...')
+        self.progressBar.setFormat('Starting WSL...')
         self.startWSL()
         
         for i, line in enumerate(self.lines):
             line.time = time.time()
             line.delete_button.setDisabled(True)
             progress += len(line.text(2))
-            self.progress.setValue(int(progress / total * 100))
-            self.progress.setFormat(f'{progress}/{total} ({int(progress/total*100)}%)')
+            self.progressBar.setValue(int(progress / total * 100))
+            self.progressBar.setFormat(f'{progress}/{total} ({int(progress/total*100)}%)')
             
             if len(line.text(1)):
                 continue
@@ -317,7 +381,7 @@ class AdvancedWindow(MainWindow):
             self.W_writer_scrollArea.ensureWidgetVisible(line, yMargin=50)
             QApplication.processEvents()
             
-            self.runLine(i)
+            self.runLine(line)
 
     def runLine(self, line:Writer_LineBlock):
         def finalize(txt: str):
@@ -330,7 +394,7 @@ class AdvancedWindow(MainWindow):
             if self.autosaveEnabled():
                 self.saveFSR()
             
-            if line == self.lines[-1]:
+            if len(self.getEmptyLines()) == 0:
                 self.stopWSL()
         
         def intermediate(text: str):
@@ -341,9 +405,9 @@ class AdvancedWindow(MainWindow):
             line.t1.insertPlainText(text)
             QApplication.processEvents()
 
-        if not len(line.stemmed_sentence):
-            self.progress.setFormat('Shutting down WSL...')
-            self.progress.setValue(0)
+        if not line.stemmed_sentence or not len(line.stemmed_sentence):
+            self.progressBar.setFormat('Shutting down WSL...')
+            self.progressBar.setValue(0)
             self.stopWSL()
             line.stemmed_sentence = stem_sentence(line.text(2))
             line.t1.applyTheme('pending')
@@ -353,6 +417,7 @@ class AdvancedWindow(MainWindow):
         content = format_request(collection, cleaned_sentence, self.WT_rules.toPlainText())
         
         self.startWSL()
+
         try:
             line.tokens = LLM_Process.get_token_count(content)
 
@@ -409,24 +474,28 @@ class AdvancedWindow(MainWindow):
             for line in self.reader_lines:
                 line.updateSizes()
     
-    def pastingText(self):
+    def pastingText(self, line:Writer_LineBlock=None):
         clipboard = QGuiApplication.clipboard()
         mimeData = clipboard.mimeData()
 
         if mimeData.hasText():
+            pos = self.lines.index(line) if line else None
             text = mimeData.text()
-            self.insertTextBlocks(text)
+            self.insertTextBlocks(text, pos=pos + 1)
 
         if self.autosaveEnabled():
             self.saveFSR('autosave.fsr')
 
-    def insertTextBlocks(self, text:str):
+    def insertTextBlocks(self, text:str, pos:int=None):
         lines = filter(lambda x: len(x.strip()), map(Line.precleaning, text.splitlines()))
-        for line in lines:
-            if len(self.lastLine().text(2)):
-                self.addLine()
-            self.lastLine().setText(2, line)
-            self.lastLine().t1.setFixedHeight(self.lastLine().t2.height())
+        for i, text_line in enumerate(lines):
+            line = self.lines[pos - 1] if pos else self.lastLine()
+            
+            if len(line.text(2)):
+                line = self.addLine(pos if i == 0 else None)
+                
+            line.setText(2, text_line)
+            line.t1.setFixedHeight(line.t2.height())
     
     def lastLine(self) -> Writer_LineBlock:
         return self.lines[-1]
@@ -434,7 +503,7 @@ class AdvancedWindow(MainWindow):
     def mergeLines(self, line:Writer_LineBlock, operation=None):
         line_id = self.lines.index(line)
         
-        posinblock = line.t2.textCursor().positionInBlock()
+        posinblock = line.getTextArea(2).textCursor().positionInBlock()
         size = len(line.text(2))
         
         # splitting
@@ -444,7 +513,7 @@ class AdvancedWindow(MainWindow):
                 
                 line.setText(2, line.text(2)[:posinblock].rstrip())
                 line.setText(1, '')
-                line.stemmed_sentence = ''
+                line.stemmed_sentence = None
                 
                 line.t2.moveCursor(QTextCursor.MoveOperation.EndOfBlock, QTextCursor.MoveMode.MoveAnchor)
                 line.updateSizes()
@@ -454,8 +523,9 @@ class AdvancedWindow(MainWindow):
             if posinblock == size and line_id != len(self.lines) - 1:
                 next_line = self.lines[line_id + 1]
                 line.setText(2, line.text(2).rstrip() + ' ' + next_line.text(2).lstrip())
-                line.setText(1, '')
-                line.stemmed_sentence = ''
+                if len(line.text(1)) and len(next_line.text(1)):
+                    line.setText(1, line.text(1).rstrip() + ' ' + next_line.text(1).lstrip())
+                line.stemmed_sentence = None
         
                 line.updateSizes()
                 next_line.deleteLater()
@@ -466,8 +536,9 @@ class AdvancedWindow(MainWindow):
             if posinblock == 0 and line_id != 0:
                 prev_line = self.lines[line_id - 1]
                 prev_line.setText(2, prev_line.text(2).rstrip() + ' ' + line.text(2).lstrip())
-                prev_line.setText(1, '')
-                prev_line.stemmed_sentence = ''
+                if len(prev_line.text(1)) and len(line.text(1)):
+                    prev_line.setText(1, prev_line.text(1).rstrip() + ' ' + line.text(1).lstrip())
+                prev_line.stemmed_sentence = None
                         
                 prev_line.updateSizes()
                 line.deleteLater()
@@ -479,13 +550,13 @@ class AdvancedWindow(MainWindow):
         if (dir == 1 and line_id >= len(self.lines) -1) or (dir == -1 and line_id == 0):
             return
         
-        self.lines[line_id + dir].__getattribute__(f't{col}').setFocus()
+        self.lines[line_id + dir].getTextArea(col).setFocus()
     
     def addLine(self, pos=None, text=None):
         line = Writer_LineBlock()
         line.run_button.clicked.connect(partial(self.runLine, line))
         line.tabEvent.connect(partial(self.changeFocus, line))
-        line.t2.pasteEvent.connect(self.pastingText)
+        line.t2.pasteEvent.connect(partial(self.pastingText, line))
         line.t2.modified.connect(partial(self.mergeLines, line))
         line.delete_button.clicked.connect(partial(self.lines.remove, line))
         # Add the text areas to the list
@@ -554,7 +625,7 @@ class MinimalWindow(MainWindow):
 
     def __init__(self):
         super().__init__()
-        self.setWindowIcon(QIcon("rsc/splash_mini.png"))
+        self.setWindowIcon(QIcon(Config.getLocalPath('rsc', 'splash_mini.png')))
 
         widget = QWidget()
 
@@ -563,7 +634,7 @@ class MinimalWindow(MainWindow):
         cols = QHBoxLayout()
         cols.setContentsMargins(0, 0, 0, 0)
         icon = QLabel()
-        pixmap = QPixmap("rsc/splash_mini.png")
+        pixmap = QPixmap(Config.getLocalPath('rsc', 'splash_mini.png'))
         pixmap = pixmap.scaledToHeight(100, Qt.TransformationMode.SmoothTransformation)
         icon.setPixmap(pixmap)
 
@@ -689,22 +760,7 @@ class MinimalWindow(MainWindow):
 
             QApplication.processEvents()
 
-        totalchars = sum(len(line.arabic) for line in self.lines)
-        progress_chars = 0
-        self.statusText.setText('Stemming...')
-
-        for i, line in enumerate(self.lines):
-            self.statusText.setText(f'Stemming ({i+1}/{len(self.lines)})...')
-            self.subStatusText.setText(f'{progress_chars} / {totalchars}')
-            self.progressBar.setValue(int(i / len(self.lines) * 100))
-            QApplication.processEvents()
-            
-            if line.stemmed_sentence or len(line.latin):
-                continue
-            
-            line.stemmed_sentence = stem_sentence(line.arabic)
-            progress_chars += len(line.arabic)
-
+        self.stemAllLines()
         self.saveFSR()
 
         self.statusText.setText('Starting WSL...')
@@ -791,7 +847,6 @@ class MinimalWindow(MainWindow):
             self.statusText.setText(f'Loaded {os.path.basename(fileName)} ({dones}/{len(self.lines)})')
             if total_time >= 0:
                 self.subStatusText.setText(f'{Line.human_readable_time(total_time)}\tETL : {self.get_ETL()}')
-            
     
     def getExportData(self):
         return {

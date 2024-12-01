@@ -26,5 +26,6 @@ for root, root_content in Lexicon.lexicon.items():
             Lexicon.raw_words[soft_clean(word)] = [word_obj]
 
 # print(Lexicon.words[list(Lexicon.words.keys())[3]])
-Lexicon.words[list(Lexicon.words.keys())[3]].explain()
-# print(Lexicon.words[list(Lexicon.words.keys())[4]])
+# Lexicon.words[list(Lexicon.words.keys())[3]].explain()
+# print(Lexicon.raw_words['حراسة'][0].explain())
+# print(Lexicon.words[list(Lexicon.words.keys())[4]])[]

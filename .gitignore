@@ -5,3 +5,7 @@ crawl/*
 temp_*
 output/
 finetune.db
+*.log
+.debug/*
+__pycache__/
+__pycache__/*

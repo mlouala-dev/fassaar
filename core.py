@@ -1,4 +1,6 @@
 import re
+from PyQt6.QtCore import QRunnable
+from farasa.stemmer import FarasaStemmer
 from typing import List, AnyStr, Union, Generator, Any
 
 from logger import LOG_INFO, LOG_WARNING
@@ -31,8 +33,20 @@ class _Memory:
 MEMORY = _Memory()
 
 
+class Stemmer(QRunnable):
+    def __init__(self, sentence:str, callback:callable):
+        super().__init__()
+        self.sentence = sentence
+        self.callback = callback
+    
+    def run(self):
+        stemmer = FarasaStemmer()
+        stemmed_sentence = stemmer.stem(self.sentence)
+
+        self.callback(stemmed_sentence)
+
+
 def stem_sentence(sentence:str) -> str:
-    from farasa.stemmer import FarasaStemmer
     stemmer = FarasaStemmer()
     stemmed_sentence = stemmer.stem(sentence)
 
@@ -59,7 +73,8 @@ def find_word(word:str, sentence:str) -> Generator[Any, Any, Any]:
             if arabic_harakat_tail.sub('', w.word) in sentence:
                 right_word = w
                 LOG_INFO(f'from 1 (for {word}) :', w)
-                return right_word, w.explain(recursive=0)
+                yield right_word, w.explain(recursive=0)
+                break
             else:
                 LOG_INFO(f'from 2 (for {word}) :', w)
                 yield w, w.explain(recursive=0)
@@ -94,7 +109,6 @@ def split_sentence(sentence:str, stemmed_sentence:str=None) -> Union[AnyStr, Lis
 
 def collect(words, cleaned_sentence):
     collection = {}
-
     for word in words:
         for right_word, explanation in find_word(word, cleaned_sentence):
             if not isinstance(right_word, Word):
@@ -102,17 +116,29 @@ def collect(words, cleaned_sentence):
 
             elif right_word:
                 collection[right_word.word] = explanation
-    
+                
+    if Config.General['debug']:
+        import json
+        import time
+        c = {k: v for k, v in collection.items()}
+        c['source'] = cleaned_sentence
+        c['words'] = words
+        
+        json.dump(c, open(Config.getLocalPath(Config.General['debug_path'], f'{str(int(time.time()))}.json'), mode="w", encoding='utf-8'), indent=2, ensure_ascii=False)
+        
     return collection
 
 
 def format_request(collection=None, cleaned_sentence='', base_rules=""):
     if collection:
         result = f"""Here are the definition of arabic words in english language, the definitions follows this scheme : ```{{`arabic_word`:{{`meanings`:[...], `references`: [...]}}}}```, the `references` refers to whats is explained in `meanings` section. If the arabic word has multiple meanings, pick the most adapted one depending on the context of the sentence and previous ones.
+Pay attention to the examples and corresponding within the definitions.
+
 Definitions : 
 ```
 {collection}
 ```
+
 Translate the best you can the following text in french language using the definitions above :
 ```
 {cleaned_sentence}
@@ -155,6 +181,7 @@ def advanced_translate(sentence:str, output_fn:callable, writing_fn:callable, in
         # "n-predict": len(txt) * 2,
         "mirostat": Config.LLM['mirostat'],
     }
+    
     if context_size > 0:
         llm_parameters['ctx-size'] = context_size
 

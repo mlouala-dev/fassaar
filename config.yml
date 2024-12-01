@@ -22,16 +22,17 @@ LLM:
     top_p: 0.95
     typical_p: 1
   grammar: None
-  mirostat: 0
+  mirostat: 1
   max_reroll: 3
   repeat_max_count: 3
-  temperature: 0.5
-  # max_ctx_size: 16384
+  temperature: 0.0
+  # max_ctx_size: 8192
   max_ctx_size: 32768
   timeout: 600
   memory_length: 5
 
 General:
+  finetune_db: .
   debug: false
   debug_path: .debug
   flush_log: false
@@ -42,9 +43,14 @@ General:
   port: 9998
   protocol: socket
   route: completion
+  stem_pool_len: 6
+  mode: fassaar
+  ctx_size: 32768
+  gpu_layers: 33
+  cells: 1
 
 UI:
   arabic_font: Calibri
-  arabic_size: 13
+  arabic_size: 14
   latin_font: Calibri
-  latin_size: 10
+  latin_size: 11

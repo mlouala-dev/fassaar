@@ -55,7 +55,7 @@ class AdvancedTextEdit(QTextEdit):
         
         self.textChanged.connect(self.updateSize)
         self.textChanged.connect(self.updateText)
-
+    
     def updateText(self):
         self.textUpdated.emit(self.toPlainText())
         
@@ -124,11 +124,14 @@ class LineBlock(QFrame):
         self.t1.updateSize()
         self.t2.updateSize()
     
+    def getTextArea(self, index) -> AdvancedTextEdit:
+        return self.__getattribute__(f't{index}')
+    
     def setText(self, index: int, text: str):
-        self.__getattribute__(f't{index}').setPlainText(text)
+        self.getTextArea(index).setPlainText(text)
     
     def text(self, index: int) -> str:
-        return self.__getattribute__(f't{index}').toPlainText()
+        return self.getTextArea(index).toPlainText()
     
     
 class Writer_LineBlock(LineBlock):
@@ -176,6 +179,10 @@ class Writer_LineBlock(LineBlock):
 
     def updateRunButton(self):
         self.run_button.setVisible(len(self.text(1).strip()) == 0)
+    
+    def updateStemmedSentence(self, sentence: str):
+        self.stemmed_sentence = sentence
+        self.t1.applyTheme('pending')
 
 
 class Reader_LineBlock(LineBlock):
