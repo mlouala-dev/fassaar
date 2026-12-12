@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fassaar · Translation report</title>
+<style>
+:root{color-scheme:light;--ink:#1e2938;--muted:#536477;--accent:#126c64;--line:#d9e3e5;--paper:#fff;--wash:#f4f7f8}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:1.5rem}
+body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1060px;margin:0 auto;padding:3rem 2rem 5rem;background:var(--paper);min-height:100vh}
+h1,h2,h3{line-height:1.25;letter-spacing:-.025em}h1{font-size:2rem;margin:0 0 1rem}h2{font-size:1.55rem;margin:0 0 1rem}h3{font-size:1.25rem;margin:.15rem 0 .8rem}
+p{margin:.7rem 0}a{color:var(--accent);text-underline-offset:3px}a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.eyebrow{font-size:.78rem;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);margin:0 0 .65rem}
+.translation{font-size:1.3rem;line-height:1.95;white-space:pre-wrap;overflow-wrap:anywhere;padding:1.25rem 0}
+.note-link{font-size:.72em;font-weight:700;text-decoration:none;vertical-align:super;margin-inline-start:.12em;white-space:nowrap}
+.metadata{display:flex;flex-wrap:wrap;gap:.55rem 1.8rem;font-size:.85rem;color:var(--muted);margin:.8rem 0}
+.metadata div{min-width:5rem}.metadata dt{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em}.metadata dd{margin:0;color:var(--ink);overflow-wrap:anywhere}
+hr{border:0;border-top:1px solid var(--line);margin:2.4rem 0}.muted{color:var(--muted)}
+.meaning{border:1px solid var(--line);border-radius:10px;padding:1.5rem;margin:1.3rem 0;scroll-margin-top:1.5rem}
+.meaning:target{border-color:var(--accent);box-shadow:0 0 0 3px #126c6420;background:#f6fcfa}
+.definition,.rationale,.source-text{white-space:pre-wrap;overflow-wrap:anywhere}.definition{font-size:1.1rem;line-height:1.9}
+.badge{display:inline-block;border-radius:4px;padding:.1rem .45rem;background:#eaf3f1;color:#175c56;font-size:.76rem;margin-inline-end:.4rem}
+.rationale-box,.citation-box{margin:1rem 0;padding:1rem 1.1rem;border-inline-start:3px solid var(--accent);background:#f0f7f6;border-radius:3px}
+.rationale-box p:first-child{margin-top:0}.rationale-box p:last-child{margin-bottom:0}
+details{margin:.75rem 0;border-top:1px solid var(--line);padding-top:.6rem}summary{cursor:pointer;color:var(--accent);font-size:.9rem}
+pre{margin:.75rem 0 0;padding:1rem;border-radius:5px;background:#f5f7f8;white-space:pre-wrap;overflow-wrap:anywhere;font:.82rem/1.65 ui-monospace,Consolas,monospace;tab-size:2}
+.notice{border-inline-start:3px solid #b76b14;background:#fff8e9;padding:.7rem 1rem;margin:1rem 0}.notice ul{margin:.3rem 0;padding-inline-start:1.4rem}
+.coverage{font-size:.9rem;color:var(--muted)}.source-name{font-size:.8rem;color:var(--muted);margin:0 0 .55rem}
+.selection-summary{border:1px solid var(--line);border-radius:8px;background:#f7faf9;padding:1rem 1.2rem;margin:1rem 0}.selection-summary h3{font-size:1rem}
+.prompt-message{margin:1.2rem 0}.prompt-message h3{font-size:.9rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.showcase{max-width:860px;margin:2.5rem auto;border:1px solid var(--line);border-radius:16px;min-height:auto;box-shadow:0 16px 55px #1e29380a}
+.showcase .translation{font-size:.87rem;padding:.5rem 0 1.5rem}
+.showcase .definition{font-size:.88rem}
+.showcase .meaning{background:#fbfdfc}
+.showcase .source-name{font-size:.85rem}
+@media(max-width:600px){main{padding:1.5rem 1rem 3rem}.translation{font-size:1.15rem}.meaning{padding:1rem}.metadata{gap:.55rem 1rem}h1{font-size:1.7rem}}
+@media(max-width:600px){.showcase{margin:0;border:0;border-radius:0;box-shadow:none}.showcase .translation{font-size:.69rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{body,main{background:white}main{padding:0;max-width:none}.meaning{break-inside:avoid;box-shadow:none}a{color:inherit}details>pre{display:block}summary{color:inherit}.note-link{font-size:.7em}}
+@media print{
+  .showcase{max-width:none;margin:0;border:0;border-radius:0;box-shadow:none}
+  .showcase .meaning{break-inside:auto;border-inline:0;border-radius:0;padding-inline:0}
+  .showcase :is(h1,h2,h3,.source-name){break-after:avoid-page}
+}
+</style></head><body><main class="showcase">
+<p class="eyebrow">Fassaar · Translation showcase</p>
+
+<h1 id="translation">Translation</h1>
+<div class="translation" dir="auto">Er erkrankte – Ibn Abi Khalaf sagte: in Mekka –; dann stimmten beide darin überein, dass er dem Tod nahe war. Da besuchte ihn der Gesandte Gottes – Gott segne ihn und schenke ihm Frieden –, und er sagte: „O Gesandter Gottes, ich habe viel Vermögen, und mich beerbt nur meine Tochter. Soll ich also zwei Drittel als Almosen geben?“ Er sagte: „Nein.“ Er sagte: „Und die Hälfte <a class="note-link" id="note-1" href="#m-111242" aria-label="Note 1: والثُّلثُ كثيرٌ">[1]</a>?“ Er sagte: „Nein.“ Er sagte: „Und ein Drittel?“ Er sagte: „Ein Drittel – und ein Drittel ist viel. Es ist besser für dich, deine Erben reich zu hinterlassen, als sie als Notleidende, die die Menschen anbetteln <a class="note-link" id="note-2" href="#m-119890" aria-label="Note 2: عالَةَ يتكفَّفُونَ الناسَ; يتكفَّفُونَ">[2]</a>, zurückzulassen. Und du wirst keine Ausgabe machen, ohne dass du dafür belohnt wirst, sogar für den Bissen, den du zum Mund deiner Frau führst.“ Ich sagte: „O Gesandter Gottes, bleibe ich von meiner Auswanderung zurück <a class="note-link" id="note-3" href="#m-106684" aria-label="Note 3: أتَخلَّفُ; أتَخلَّفُ عن هجرتي; هجرتي">[3]</a>?“ Er sagte: „Du wirst nach mir nicht zurückgelassen werden; du wirst ein Werk tun, mit dem du Gottes Angesicht suchst, und dadurch nur an Rang und Stufe gewinnen. Vielleicht bleibst du noch zurück, bis einige Leute von dir Nutzen ziehen und andere durch dich Schaden nehmen.“ Dann sagte er: „O Gott, vollende für meine Gefährten ihre Auswanderung und treibe sie nicht auf ihren Fersen zurück <a class="note-link" id="note-4" href="#m-8962" aria-label="Note 4: لا تَرُدَّهُم على أعْقَابهم; تَرُدَّهُم; أعْقَابهم">[4]</a>; doch der arme Sa&#x27;d ibn Khawla <a class="note-link" id="note-5" href="#m-74513" aria-label="Note 5: البائِسُ">[5]</a>.“ Der Gesandte Gottes – Gott segne ihn und schenke ihm Frieden – trauerte um ihn, weil er in Mekka <a class="note-link" id="note-6" href="#m-125478" aria-label="Note 6: لكنِ البائِسُ سَعْدُ بنُ خَولَة; يَرثي; يَرثي لَهُ رسولُ اللهِ ﷺ; لَهُ رسولُ اللهِ ﷺ أن; رسولُ اللهِ ﷺ أن مَات; اللهِ ﷺ أن مَات بمكَّةَ">[6]</a> gestorben war.</div>
+<dl class="metadata"><div><dt>Target language</dt><dd dir="auto">deutsch</dd></div></dl>
+<details><summary>Original Arabic text</summary><pre dir="auto">مرِضَ مرضاً قال ابن أبي خَلَفٍ بمكةَ ثم اتفقا أشْفَى فيه فعادَه رسولُ الله ﷺ فقال يا رسولَ الله إنَّ لي مالاً كثيراً و ليس يرثُني إلا ابنتي أفَأَتَصَدَّقُ بالثُلُثين ؟ قال &quot;لا&quot; قال فبالشَّطْرِ ؟ قال &quot;لا&quot; قال فبالثلث ؟ قال &quot;الثُّلثُ والثُّلثُ كثيرٌ إنكَ أن تترُكَ ورثتك أغنياءَ خَيرٌ منْ أنْ تَدَعَهم عالَةَ يتكفَّفُونَ الناسَ وإنكَ لنْ تنفقَ نفقةً إلا أُجِرْتَ بها حتى اللقمةَ ترفعُها إلى في امرأتك&quot; قلتُ يا رسولَ الله أتَخلَّفُ عن هجرتي ؟ قال &quot;إنّكَ لَن تُخلَّفَ بَعْدِي فتعملَ عملاً تُرِيدُ بهِ وجْهَ اللهِ لا تزدادُ به إلا رِفعةً ودرَجةً لعلكَ أن تُخلَّفَ حتى ينتفع بِكَ أقوامٌ و يُضَرَّ بكَ آخروُنَ&quot; ثم قال &quot;اللهمَ أمْضِ لأصحابي هجرتَهُم و لا تَرُدَّهُم على أعْقَابهم لكنِ البائِسُ سَعْدُ بنُ خَولَة&quot; يَرثي لَهُ رسولُ اللهِ ﷺ أن مَات بمكَّةَ</pre></details>
+<hr><section id="catalogue"><h2>Referenced definitions</h2>
+<p class="coverage">6 referenced definitions · 6 translation notes.</p>
+<article class="meaning" id="m-119890">
+<p class="source-name" dir="auto">النهاية في غريب الحديث والأثر · al-nihaya</p>
+<h3 dir="auto">كَفَفَ</h3>
+<span class="badge">m-119890</span>
+<p class="coverage">Phrase attestation; occurrence of the expression does not itself define its meaning.</p>
+<div class="definition translated-definition" dir="auto">(h) Und dazu gehört der Hadith, in dem es heißt, dass er zu Sa‘d sagte: „Es ist besser, als dass du sie bedürftig zurücklässt, so dass sie die Menschen anbetteln“, das heißt, dass sie ihnen ihre Handflächen entgegenstrecken, um sie zu bitten.</div>
+<details><summary>Original definition</summary><pre dir="auto">(هـ) وَمِنْهُ الْحَدِيثُ «أَنَّهُ قَالَ لسَعْدٍ: خَيْرٌ منْ أنْ تَتْرُكَهُم عَالَةً يَتَكَفَّفُون الناسَ» أَيْ يَمُدّون أَكُفَّهم إِلَيْهِمْ يَسْألونَهم.</pre></details>
+<aside class="citation-box">
+<p><a href="#note-2">[2] Back to translation</a> · <span dir="auto">عالَةَ يتكفَّفُونَ الناسَ; يتكفَّفُونَ</span></p>
+<p class="coverage">Reference role: Phrase attestation</p>
+
+</aside>
+</article>
+<article class="meaning" id="m-106684">
+<p class="source-name" dir="auto">النهاية في غريب الحديث والأثر · al-nihaya</p>
+<h3 dir="auto">خَلَفَ</h3>
+<span class="badge">m-106684</span>
+<p class="coverage">Phrase attestation; occurrence of the expression does not itself define its meaning.</p>
+<div class="definition translated-definition" dir="auto">(S) Und im Hadith von Sa&#x27;d [heißt es]: „Soll ich meine Auswanderung versäumen?“ Damit ist die Furcht gemeint, in Mekka zu sterben, da es ein Ort ist, den sie für Allah, den Erhabenen, verlassen und in die Medina ausgewandert sind. Daher wollten sie nicht, dass ihr Tod dort eintritt; und er war zu jenem Zeitpunkt krank.</div>
+<details><summary>Original definition</summary><pre dir="auto">(س) وَفِي حَدِيثِ سَعْدٍ «أَتَخَلَّفُ عَنْ هجَرتي» يُرِيدُ خوْفَ الْمَوْتِ بِمَكَّةَ، لأنهَّا دَار تَرَكُوهَا لِلَّهِ تَعَالَى وهَاجَرُوا إِلَى المدِينة، فَلَمْ يُحِبُّوا أَنْ يَكُونَ موتُهم بِهَا، وَكَانَ يَوْمَئِذٍ مَرِيضًا.</pre></details>
+<aside class="citation-box">
+<p><a href="#note-3">[3] Back to translation</a> · <span dir="auto">أتَخلَّفُ; أتَخلَّفُ عن هجرتي; هجرتي</span></p>
+<p class="coverage">Reference role: Phrase attestation</p>
+
+</aside>
+</article>
+<article class="meaning" id="m-8962">
+<p class="source-name" dir="auto">Fassaar lexicon · fassaar</p>
+<h3 dir="auto">عَقِبٌ</h3>
+<span class="badge">m-8962</span>
+<div class="definition translated-definition" dir="auto">Und عَقْبٌ, wobei Letzteres eine Kontraktion des Ersteren ist, bezeichnet den hinteren Teil des menschlichen Fußes: es ist weiblichen Geschlechts; Plural أَعْقُبٌ und أَعْقَابٌ. Es wird gesagt, dass عَقِيبٌ dasselbe bedeutet; MF zitiert jedoch die Behauptung, dass dies ein Wort eines schlechten Dialekts sei. وَيْلٌ لِلْأَعْقَابِ مِنَ النَّارِ sowie ويل لِلْعَقِبِ من النّار, die in einer Überlieferung vorkommen, bedeuten: Wehe dem, der die Waschung der Fersen bei der Gebetswaschung vernachlässigt. عَقِبُ الشَّيْطَانِ oder, wie einige sagen, عُقْبَةُ الشيطان (mit Damm), was im Gebet verboten ist, wird erklärt als: Das Platzieren des Gesäßes auf den Fersen zwischen den zwei Niederwerfungen; dies ist es, was einige als الإِقْعَآءُ bezeichnen, so sagt A&#x27;Obeyd; oder dies bedeutet nach Ansicht einiger das Ungewaschenlassen der Fersen bei der Gebetswaschung. وَطِئَ النَّاسُ عَقِبَ فُلَانٍ bedeutet, dass die Leute hinter oder dicht hinter einer Person hergingen; und in ähnlicher Weise bedeutet هُوَ مُوَطَّأُ العَقِبِ: aufgrund seiner Befehlsgewalt über die Menschen und deren Unterwürfigkeit ihm gegenüber; die letztere Phrase bedeutet, dass er jemand ist, der viele Anhänger hat. جَآءَ زَيْدٌ يَطَأُ عَقِبَ عَمْرٍو bedeutet primär, dass Zeyd kam und seinen Fuß an die Stelle des Fußes von &#x27;Amr setzte, jedes Mal, wenn Letzterer seinen Fuß hob. Und man sagt مِنْ أَيْنَ عَقِبُكَ oder مِنْ أَيْنَ كَانَ عَقِبُكَ im Sinne von: Woher kommst du? oder Woher bist du gekommen? Und رَجَعَ فُلَانٌ عَلَى عَقِبِهِ bedeutet: Jemand kehrte auf dem Weg seiner Ferse zurück; d. h. auf dem Weg, der hinter ihm lag und von wo er gekommen war; schnell. Und وَلَّى عَلَى عَقِبِهِ sowie عَلَى عَقِبَيْهِ bedeutet: Er kehrte um oder wich von einer Sache zurück, zu der er sich begeben hatte. لَا تَرُدَّهُمْ عَلَى أَعْقَابِهِمْ, vorkommend in einer Überlieferung, bedeutet: Kehre sie nicht in ihren früheren Zustand des Nicht-Auswanderns zurück; und مَا زَالُوا مُرْتَدِّينَ عَلَى أَعْقَابِهِمْ, in einer anderen Überlieferung, bedeutet: Sie hörten nicht auf, zum Unglauben zurückzukehren, so als ob sie rückwärts gegangen wären.</div>
+<details><summary>Original definition</summary><pre dir="auto">and عَقْبٌ, the latter being a contraction of the former, the hinder part of the foot of a human being: of the feminine gender: plural أَعْقُبٌ and أَعْقَابٌ: and عَقِيبٌ is said to signify the same; but MF cites an assertion that this is a word of a bad dialect. وَيْلٌ لِلْأَعْقَابِ مِنَ النَّارِ , and ويل لِلْعَقِبِ من النّار , occurring in a tradition, means wo to him who neglects the washing of the heels in the ablution preparatory to prayer. عَقِبُ الشَّيْطَانِ, or, as some say, عُقْبَةُ الشيطان, with damm, which is forbidden in prayer, is explained as meaning The placing the buttocks upon the heels between the two prostrations; which is what some term الإِقْعَآءُ: so says A&#x27;Obeyd: or, according to some, this means the leaving the heels unwashed in the ablution preparatory to prayer. وَطِئَ النَّاسُ عَقِبَ فُلَانٍ means the people walked after, or near after, such a one: and in like manner, هُوَ مُوَطَّأُ العَقِبِ : because of his having command over people, and their being submissive to him: the latter phrase means he is one who has many followers: ) جَآءَ زَيْدٌ يَطَأُ عَقِبَ عَمْرٍو primarily signifies Zeyd came putting his foot in the place of the foot of &#x27;Amr every time that the latter raised his foot. And one says, مِنْ أَيْنَ عَقِبُكَ, or مِنْ أَيْنَ كَانَ عَقِبُكَ, meaning Whence camest thou? or Whence hast thou come? And رَجَعَ فُلَانٌ عَلَى عَقِبِهِ Such a one returned by the way of his heel; i. e., by the way that was behind him, and whence he had come; quickly. And وَلَّى عَلَى عَقِبِهِ, and عَلَى عَقِبَيْهِ, He turned back, or receded, from a thing to which he had betaken himself. لَا تَرُدَّهُمْ عَلَى أَعْقَابِهِمْ, occurring in a tradition, means Turn not thou them back to their former condition of not emigrating : and مَا زَالُوا مُرْتَدِّينَ عَلَى أَعْقَابِهِمْ, in another tradition, means They ceased not to return to infidelity: as though they went back wards.</pre></details>
+<aside class="citation-box">
+<p><a href="#note-4">[4] Back to translation</a> · <span dir="auto">لا تَرُدَّهُم على أعْقَابهم; تَرُدَّهُم; أعْقَابهم</span></p>
+<p class="coverage">Reference role: Phrase attestation</p>
+
+</aside>
+</article>
+<article class="meaning" id="m-125478">
+<p class="source-name" dir="auto">النهاية في غريب الحديث والأثر · al-nihaya</p>
+<h3 dir="auto">هَجَرَ</h3>
+<span class="badge">m-125478</span>
+<p class="coverage">Phrase attestation; occurrence of the expression does not itself define its meaning.</p>
+<div class="definition translated-definition" dir="auto">Die Hidschra ist zweierlei: Die eine ist jene, für die Gott das Paradies versprochen hat in Seinem Wort: „Wahrlich, Gott hat von den Gläubigen ihre Seelen und ihr Vermögen gekauft, indem für sie das Paradies bestimmt ist.“ So kam es vor, dass ein Mann zum Propheten (salla Allahu alayhi wa sallam) kam und seine Familie und sein Vermögen zurückließ, ohne an irgendetwas davon etwas zu fordern, und sich ganz und gar seinem Auswanderungsort zuwandte. Dem Propheten (salla Allahu alayhi wa sallam) war es zuwider, dass ein Mann in dem Land starb, aus dem er ausgewandert war. Daher sagte er: „Doch der arme Saʿd ibn Khaula“, wobei der Gesandte Gottes (salla Allahu alayhi wa sallam) ihn betrauerte, dass er in Mekka gestorben war. Und als er nach Mekka kam, sagte er: „O Gott, lass unsere Todesstunden nicht dort eintreten.“ Als Mekka jedoch erobert wurde, wurde es zu einem Land des Islams wie die Medina, und die Hidschra endete.</div>
+<details><summary>Original definition</summary><pre dir="auto">والْهِجْرَةُ هِجْرَتَانِ: إحْدَاهُما الَّتِي وَعَدَ اللَّه عَلَيْهَا الْجَنَّةَ فِي قَوْلِهِ «إِنَّ اللَّهَ اشْتَرى مِنَ الْمُؤْمِنِينَ أَنْفُسَهُمْ وَأَمْوالَهُمْ بِأَنَّ لَهُمُ الْجَنَّةَ» فكَان الرَّجُل يَأتي النبيَّ صَلَّى اللَّه عَلَيْهِ وَسَلَّمَ ويَدَعُ أهْلَه وَمَاله، لَا يَرْجِع فِي شَيْءٍ مِنْهُ، ويَنْقَطِع بِنَفْسه إِلَى مُهاجَرِه، وَكَانَ النبيُّ صَلَّى اللَّه عَلَيْهِ وَسَلَّمَ يَكْرَه أَنْ يَمُوت الرَّجُلُ بِالْأَرْضِ الَّتِي هَاجَر مِنْهَا، فَمِن ثَمَّ قَالَ: «لكِن البَائِس سَعْد بنُ خَوْلَةَ» ، يَرْثي لَهُ رسولُ اللَّه صَلَّى اللَّه عَلَيْهِ وَسَلَّمَ أنْ ماتَ بِمَكّة. وَقَالَ حِينَ قَدِمَ مَكَّةَ: «اللَّهُمَّ لَا تَجْعَل مَنَايَانَا بِهَا» . فلمَّا فُتِحَتْ مَكّةُ صارَت دَارَ إسْلام كالمدِينَة، وانْقَطَعت الهِجْرَة.</pre></details>
+<aside class="citation-box">
+<p><a href="#note-6">[6] Back to translation</a> · <span dir="auto">لكنِ البائِسُ سَعْدُ بنُ خَولَة; يَرثي; يَرثي لَهُ رسولُ اللهِ ﷺ; لَهُ رسولُ اللهِ ﷺ أن; رسولُ اللهِ ﷺ أن مَات; اللهِ ﷺ أن مَات بمكَّةَ</span></p>
+<p class="coverage">Reference role: Phrase attestation</p>
+
+</aside>
+</article>
+<article class="meaning" id="m-111242">
+<p class="source-name" dir="auto">النهاية في غريب الحديث والأثر · al-nihaya</p>
+<h3 dir="auto">شَطَرَ</h3>
+<span class="badge">m-111242</span>
+<p class="coverage">Phrase attestation; occurrence of the expression does not itself define its meaning.</p>
+<div class="definition translated-definition" dir="auto">Darin heißt es: „Saʿd (möge Gott mit ihm zufrieden sein) bat den Propheten (Friede und Segen Gottes seien mit ihm) um Erlaubnis, sein gesamtes Vermögen als Almosen zu spenden. Dieser antwortete: ‚Nein.‘ Da fragte er: ‚Die Hälfte?‘ Er antwortete: ‚Nein.‘ Dann fragte er: ‚Ein Drittel?‘ Da sagte er: ‚Ein Drittel [ist gestattet], und ein Drittel ist bereits viel.‘“
+
+„Ash-shatr“ bedeutet die Hälfte. Dass das Wort im Akkusativ steht, liegt an einem ausgelassenen Verb; es bedeutet also: „Ich schenke die Hälfte“, und ebenso verhält es sich mit „ath-thuluth“ (das Drittel).</div>
+<details><summary>Original definition</summary><pre dir="auto">فِيهِ «أنَّ سْعداً رَضِيَ اللَّهُ عَنْهُ اسْتَأذَنَ النَّبِيَّ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ أَنْ يتصدَّق بمالِه قَالَ: لاَ، قالَ: الشَّطْرَ، قَالَ: لاَ، قَالَ: الثلُثَ، فَقَالَ: الثُّلُث، والثُلث كثيرٌ» الشَّطْرُ: النصفُ، ونَصْبُه بِفِعْلٍ مُضْمر: أَيْ أهَب الشَّطْرَ، وَكَذَلِكَ الثُلث.</pre></details>
+<aside class="citation-box">
+<p><a href="#note-1">[1] Back to translation</a> · <span dir="auto">والثُّلثُ كثيرٌ</span></p>
+<p class="coverage">Reference role: Phrase attestation</p>
+
+</aside>
+</article>
+<article class="meaning" id="m-74513">
+<p class="source-name" dir="auto">Fassaar lexicon · fassaar</p>
+<h3 dir="auto">بَائِسٌ</h3>
+<span class="badge">m-74513</span>
+<div class="definition translated-definition" dir="auto">Notleidend; in seinen Lebensmitteln oder in den Annehmlichkeiten des Lebens bedürftig; oder arm; oder jemand, der in Not ist und aufgrund seines Leidens ein Objekt des Mitleids darstellt; oder in einem Zustand drängender Not; oder in einem Zustand der Prüfung oder Trübsal; oder jemand, der durch eine Krankheit gelähmt oder der Bewegungsfähigkeit beraubt ist, oder der an einer langwierigen Krankheit leidet und bedürftig ist: ein Beiwort, das Mitleid oder Trauer bezeichnet; بُؤْسٌ tritt als dessen Plural auf; oder steht für ذَوُوبُؤْسٍ.</div>
+<details><summary>Original definition</summary><pre dir="auto">Distressed; straitened in his means of subsistence, or in the conveniences of life; or poor: or one who is in want, and an object of pity for what he suffers: or in a state of pressing want: or in a state of trial, or affliction: or one who is crippled, or deprived of the power of motion, by disease, or who suffers from a protracted disease, and is in need: an epithet denoting pity, or grief: بُؤْسٌ occurs as its pl.; or is for ذَوُوبُؤْسٍ.</pre></details>
+<aside class="citation-box">
+<p><a href="#note-5">[5] Back to translation</a> · <span dir="auto">البائِسُ</span></p>
+<p class="coverage">Reference role: Lexical definition</p>
+
+</aside>
+</article>
+</section>
+</main></body></html>

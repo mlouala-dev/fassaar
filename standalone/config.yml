@@ -1,0 +1,33 @@
+LLM:
+  # Ollama model used for translation. Any locally available or
+  # cloud-hosted model known to your Ollama instance works.
+  model: glm-5.2:cloud
+  default_params:
+    num_ctx: 1000000
+    temperature: 0.3
+    top_p: 0.95
+    top_k: 5
+    repeat_penalty: 1.005
+    repeat_last_n: 128
+    min_p: 0.05
+  max_reroll: 3
+  temperature: 0.3
+  mirostat: 2
+  repeat_max_count: 3
+  timeout: 900
+  memory_length: 5
+  max_ctx_size: 1000000
+
+General:
+  # default target language when --lang is not provided
+  target_language: french
+  # max depth of lexicon reference resolution in Word.explain()
+  # 1 = resolve direct references only (original behavior), 2+ = follow
+  # references of referenced words, 0 = disable reference resolution
+  recursive_limit: 2
+  debug: false
+  debug_path: .debug
+  flush_log: false
+  log_level: WARNING
+  # stream partial LLM output to the terminal while translating
+  stream: true

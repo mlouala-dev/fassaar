@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fassaar"
+version = "0.1.0"
+description = "A lexicon-assisted Arabic translation editor and report engine"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "PyQt6>=6.5",
+    "PyYAML>=6.0",
+    "httpx>=0.27",
+]
+
+[project.optional-dependencies]
+build = ["PyInstaller>=6.10"]
+farasa = ["farasapy>=0.0.14"]
+legacy = ["ollama>=0.3.0"]
+
+[project.gui-scripts]
+fassaar = "fassaar.app:main"
+
+[tool.setuptools.packages.find]
+include = ["fassaar", "fassaar.*", "fassaar_engine", "fassaar_engine.report_v2"]
+namespaces = false
+
+[tool.setuptools.package-data]
+fassaar = ["config.yml"]
+"fassaar.rsc" = ["freqlist.txt", "lexicon.json", "*.ico", "*.png"]
+fassaar_engine = ["config.yml", "rsc/demo-lexicon.sqlite", "rsc/freqlist.txt"]

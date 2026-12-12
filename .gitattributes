@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.fsr text eol=lf
+*.png binary
+*.ico binary
+*.sqlite binary

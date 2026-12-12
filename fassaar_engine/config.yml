@@ -1,0 +1,19 @@
+LLM:
+  provider: ollama
+  model: glm-5.2:cloud
+  timeout: 900
+  default_params:
+    num_ctx: 1000000
+    temperature: 0.3
+    top_p: 0.95
+    top_k: 5
+    repeat_penalty: 1.005
+    repeat_last_n: 128
+    min_p: 0.05
+
+OpenAI:
+  model: gpt-6.1-sol
+  reasoning: medium
+
+General:
+  target_language: french

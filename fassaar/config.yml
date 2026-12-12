@@ -1,0 +1,33 @@
+LLM:
+  model: qwen3:8b
+  default_params:
+    num_ctx: 32768
+    temperature: 0.3
+    top_p: 0.95
+    top_k: 40
+    repeat_penalty: 1.1
+    repeat_last_n: 64
+    min_p: 0.0
+  max_reroll: 3
+  temperature: 0.3
+  mirostat: 2
+  repeat_max_count: 3
+  timeout: 900
+  memory_length: 5
+  max_ctx_size: 1000000
+
+General:
+  finetune_db: null
+  debug: false
+  debug_path: .debug
+  flush_log: false
+  log_level: INFO
+  log_path: app.log
+  autostart: true
+  stem_pool_len: 6
+
+UI:
+  arabic_font: Calibri
+  arabic_size: 14
+  latin_font: Calibri
+  latin_size: 11
