@@ -54,7 +54,11 @@ class Upgrade(unittest.TestCase):
     def test_quran_without_hujja(self):
         result = references("الحمد لله رب العالمين", "french", [
             dict(segments=[(0, 20)], refs=[dict(surah=1, ayah=2, complete=True)])])
-        self.assertEqual(result[0]["verses"][0]["edition"], "fr.chiadmi")
+        verse = result[0]["verses"][0]
+        self.assertEqual((verse["surah"], verse["ayah"]), (1, 2))
+        self.assertTrue(verse["arabic"])
+        self.assertNotIn("edition", verse)
+        self.assertNotIn("translation", verse)
 
     def batch(self, **kw):
         output = {}
