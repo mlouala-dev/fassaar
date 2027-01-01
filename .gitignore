@@ -56,3 +56,6 @@ crawl/
 files/
 lexicon_unflat.json
 temp_*
+
+!/fassaar_engine/rsc/lexicon.sqlite
+/output-release/

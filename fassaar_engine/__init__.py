@@ -6,7 +6,7 @@ from pathlib import Path
 
 _PACKAGE = Path(__file__).resolve().parent
 DEFAULT_CONFIG = _PACKAGE / "config.yml"
-DEFAULT_LEXICON = _PACKAGE / "rsc" / "demo-lexicon.sqlite"
+DEFAULT_LEXICON = _PACKAGE / "rsc" / "lexicon.sqlite"
 DEFAULT_FREQUENCY_LIST = _PACKAGE / "rsc" / "freqlist.txt"
 
 

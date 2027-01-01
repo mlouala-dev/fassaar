@@ -67,7 +67,7 @@
   },
   {
    "optionDest": "datas",
-   "value": "fassaar_engine/rsc/demo-lexicon.sqlite;fassaar_engine/rsc"
+   "value": "fassaar_engine/rsc/lexicon.sqlite;fassaar_engine/rsc"
   },
   {
    "optionDest": "datas",
@@ -100,6 +100,198 @@
   {
    "optionDest": "datas",
    "value": "fassaar_engine/config.yml;fassaar_engine"
+  },
+  {
+   "optionDest": "datas",
+   "value": "fassaar_engine/rsc/corpus.tsv.gz;fassaar_engine/rsc"
+  },
+  {
+   "optionDest": "datas",
+   "value": "fassaar_engine/rsc/tanzil-editions.json;fassaar_engine/rsc"
+  },
+  {
+   "optionDest": "datas",
+   "value": "fassaar_engine/rsc/quran/uthmani.txt;fassaar_engine/rsc/quran"
+  },
+  {
+   "optionDest": "datas",
+   "value": "fassaar_engine/rsc/quran/simple-clean.txt;fassaar_engine/rsc/quran"
+  },
+  {
+   "optionDest": "datas",
+   "value": "fassaar_engine/__init__.py;semantic-runtime/fassaar_engine"
+  },
+  {
+   "optionDest": "datas",
+   "value": "fassaar_engine/semantic_index.py;semantic-runtime/fassaar_engine"
+  },
+  {
+   "optionDest": "datas",
+   "value": "fassaar_engine/report_v2/analysis.py;semantic-runtime/fassaar_engine/report_v2"
+  },
+  {
+   "optionDest": "datas",
+   "value": "fassaar_engine/report_v2/codex.py;semantic-runtime/fassaar_engine/report_v2"
+  },
+  {
+   "optionDest": "datas",
+   "value": "fassaar_engine/report_v2/codex_cli.py;semantic-runtime/fassaar_engine/report_v2"
+  },
+  {
+   "optionDest": "datas",
+   "value": "fassaar_engine/report_v2/contracts.py;semantic-runtime/fassaar_engine/report_v2"
+  },
+  {
+   "optionDest": "datas",
+   "value": "fassaar_engine/report_v2/definition_text.py;semantic-runtime/fassaar_engine/report_v2"
+  },
+  {
+   "optionDest": "datas",
+   "value": "fassaar_engine/report_v2/demand.py;semantic-runtime/fassaar_engine/report_v2"
+  },
+  {
+   "optionDest": "datas",
+   "value": "fassaar_engine/report_v2/evidence.py;semantic-runtime/fassaar_engine/report_v2"
+  },
+  {
+   "optionDest": "datas",
+   "value": "fassaar_engine/report_v2/frequency.py;semantic-runtime/fassaar_engine/report_v2"
+  },
+  {
+   "optionDest": "datas",
+   "value": "fassaar_engine/report_v2/lexical_policy.py;semantic-runtime/fassaar_engine/report_v2"
+  },
+  {
+   "optionDest": "datas",
+   "value": "fassaar_engine/report_v2/lexical_segments.py;semantic-runtime/fassaar_engine/report_v2"
+  },
+  {
+   "optionDest": "datas",
+   "value": "fassaar_engine/report_v2/lexicon.py;semantic-runtime/fassaar_engine/report_v2"
+  },
+  {
+   "optionDest": "datas",
+   "value": "fassaar_engine/report_v2/morphology.py;semantic-runtime/fassaar_engine/report_v2"
+  },
+  {
+   "optionDest": "datas",
+   "value": "fassaar_engine/report_v2/pipeline.py;semantic-runtime/fassaar_engine/report_v2"
+  },
+  {
+   "optionDest": "datas",
+   "value": "fassaar_engine/report_v2/preparation.py;semantic-runtime/fassaar_engine/report_v2"
+  },
+  {
+   "optionDest": "datas",
+   "value": "fassaar_engine/report_v2/preselection.py;semantic-runtime/fassaar_engine/report_v2"
+  },
+  {
+   "optionDest": "datas",
+   "value": "fassaar_engine/report_v2/profiles.py;semantic-runtime/fassaar_engine/report_v2"
+  },
+  {
+   "optionDest": "datas",
+   "value": "fassaar_engine/report_v2/projection.py;semantic-runtime/fassaar_engine/report_v2"
+  },
+  {
+   "optionDest": "datas",
+   "value": "fassaar_engine/report_v2/providers.py;semantic-runtime/fassaar_engine/report_v2"
+  },
+  {
+   "optionDest": "datas",
+   "value": "fassaar_engine/report_v2/quotations.py;semantic-runtime/fassaar_engine/report_v2"
+  },
+  {
+   "optionDest": "datas",
+   "value": "fassaar_engine/report_v2/render.py;semantic-runtime/fassaar_engine/report_v2"
+  },
+  {
+   "optionDest": "datas",
+   "value": "fassaar_engine/report_v2/replay.py;semantic-runtime/fassaar_engine/report_v2"
+  },
+  {
+   "optionDest": "datas",
+   "value": "fassaar_engine/report_v2/screen_cache.py;semantic-runtime/fassaar_engine/report_v2"
+  },
+  {
+   "optionDest": "datas",
+   "value": "fassaar_engine/report_v2/search_index.py;semantic-runtime/fassaar_engine/report_v2"
+  },
+  {
+   "optionDest": "datas",
+   "value": "fassaar_engine/report_v2/segmentation.py;semantic-runtime/fassaar_engine/report_v2"
+  },
+  {
+   "optionDest": "datas",
+   "value": "fassaar_engine/report_v2/selection.py;semantic-runtime/fassaar_engine/report_v2"
+  },
+  {
+   "optionDest": "datas",
+   "value": "fassaar_engine/report_v2/semantic_models.py;semantic-runtime/fassaar_engine/report_v2"
+  },
+  {
+   "optionDest": "datas",
+   "value": "fassaar_engine/report_v2/__init__.py;semantic-runtime/fassaar_engine/report_v2"
+  },
+  {
+   "optionDest": "excludes",
+   "value": "numpy"
+  },
+  {
+   "optionDest": "excludes",
+   "value": "sqlalchemy"
+  },
+  {
+   "optionDest": "excludes",
+   "value": "IPython"
+  },
+  {
+   "optionDest": "excludes",
+   "value": "scipy"
+  },
+  {
+   "optionDest": "excludes",
+   "value": "pandas"
+  },
+  {
+   "optionDest": "excludes",
+   "value": "matplotlib"
+  },
+  {
+   "optionDest": "excludes",
+   "value": "notebook"
+  },
+  {
+   "optionDest": "excludes",
+   "value": "pytest"
+  },
+  {
+   "optionDest": "excludes",
+   "value": "sphinx"
+  },
+  {
+   "optionDest": "excludes",
+   "value": "jupyter"
+  },
+  {
+   "optionDest": "excludes",
+   "value": "docutils"
+  },
+  {
+   "optionDest": "excludes",
+   "value": "tkinter"
+  },
+  {
+   "optionDest": "excludes",
+   "value": "cv2"
+  },
+  {
+   "optionDest": "excludes",
+   "value": "tensorflow"
+  },
+  {
+   "optionDest": "excludes",
+   "value": "sklearn"
   }
  ],
  "nonPyinstallerOptions": {

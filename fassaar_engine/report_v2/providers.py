@@ -73,15 +73,32 @@ def load_settings(config_path: Path, provider=None, model=None, thinking=None,
         raise ValueError("General.target_language must be a nonempty string")
     selected = provider if provider is not None else llm.get("provider", "ollama")
     if not isinstance(selected, str):
-        raise ValueError("Provider must be ollama, openai, or chatgpt")
+        raise ValueError("Provider must be ollama, openai, chatgpt, or codex")
     selected = selected.strip().lower()
     selected = "openai" if selected == "chatgpt" else selected
-    if selected not in ("ollama", "openai"):
-        raise ValueError("Provider must be ollama, openai, or chatgpt")
+    route = selected
+    if route in ("ollama_local", "ollama_cloud"):
+        selected = "ollama"
+    if selected not in ("ollama", "openai", "codex"):
+        raise ValueError("Provider must be ollama, openai, chatgpt, or codex")
     if json_mode not in ("auto", "schema", "prompt"):
         raise ValueError("JSON mode must be auto, schema, or prompt")
+    if selected == "codex":
+        effort = thinking or "medium"
+        if effort not in ("low", "medium", "high", "xhigh"):
+            raise ValueError("Codex reasoning must be low, medium, high or xhigh")
+        if json_mode != "auto":
+            raise ValueError("Use --json-mode auto for Codex with inline references")
+        return {"provider": "codex", "model": (model or "gpt-6.2-sol").strip(),
+                "target_language": language.strip(), "reasoning": effort,
+                "timeout": _positive_number(timeout if timeout is not None else 900, "Timeout"),
+                "codex_path": "codex", "codex_batch_chars": 120000}
     section = openai if selected == "openai" else llm
     selected_model = model if model is not None else section.get("model")
+    if route == "ollama_local" and (not model or model.lower().endswith((":cloud", "-cloud"))):
+        raise ValueError("Select an installed local Ollama model without a cloud suffix.")
+    if route == "ollama_cloud":
+        selected_model = (model or "gemma4:31b").removesuffix(":cloud")
     if not isinstance(selected_model, str) or not selected_model.strip():
         raise ValueError(f"A model is required for {selected}; set --model or its YAML model option")
     settings = {
@@ -117,13 +134,18 @@ def load_settings(config_path: Path, provider=None, model=None, thinking=None,
         if not isinstance(options, dict):
             raise ValueError("LLM.default_params must be a mapping")
         options = dict(options)
+        if route in ("ollama_local", "ollama_cloud"):
+            # Avoid allocating the legacy million-token context on local devices.
+            options.pop("num_ctx", None)
         options.setdefault("temperature", llm.get("temperature", 0.3))
         options["num_predict"] = max_output_tokens
         if context_size is not None:
             options["num_ctx"] = context_size
-        host = _ollama_host()
+        host = ("https://ollama.com" if route == "ollama_cloud" else
+                "http://127.0.0.1:11434" if route == "ollama_local" else _ollama_host())
+        settings["route"] = route
         hostname = (urlsplit(host).hostname or "").lower()
-        is_cloud = (settings["model"].lower().endswith(":cloud")
+        is_cloud = (settings["model"].lower().endswith((":cloud", "-cloud"))
                     or hostname == "ollama.com" or hostname.endswith(".ollama.com"))
         effective_mode = ("prompt" if is_cloud else "schema") if json_mode == "auto" else json_mode
         settings.update(ollama_host=host, thinking=effort, options=options, json_mode=effective_mode)
@@ -132,8 +154,8 @@ def load_settings(config_path: Path, provider=None, model=None, thinking=None,
 
 def public_settings(settings) -> dict:
     """Whitelist report metadata; never serialize API keys or raw YAML."""
-    names = ("provider", "model", "target_language", "output_format", "json_mode", "timeout", "max_output_tokens", "reasoning",
-             "ollama_host", "thinking", "options")
+    names = ("provider", "route", "model", "target_language", "output_format", "json_mode", "timeout", "max_output_tokens", "reasoning",
+             "ollama_host", "thinking", "options", "codex_batch_chars", "codex_fast")
     result = {name: settings[name] for name in names if name in settings}
     if settings.get("output_format") == "text":
         result.pop("json_mode", None)
@@ -156,6 +178,8 @@ def build_request(settings, messages, schema=None):
             "model": settings["model"], "input": messages, "stream": False,
             "store": False, "max_output_tokens": settings["max_output_tokens"],
         }
+        if settings.get("json_object"):
+            payload["text"] = {"format": {"type": "json_object"}}
         if enforce_schema:
             payload["text"] = {"format": {"type": "json_schema", "name": "translation_report",
                                           "strict": True, "schema": schema}}
@@ -171,9 +195,20 @@ def build_request(settings, messages, schema=None):
     }
     if enforce_schema:
         payload["format"] = schema
+    if settings.get("json_object"):
+        payload["format"] = "json"
     if settings.get("thinking") is not None:
         payload["think"] = settings["thinking"]
-    return settings["ollama_host"] + "/api/chat", {}, payload
+    host = settings["ollama_host"]
+    headers = {}
+    # A local daemon authenticates itself. Never forward a cloud token to a
+    # user-configured daemon or proxy.
+    if host == "https://ollama.com":
+        key = os.environ.get("OLLAMA_API_KEY", "").strip()
+        if not key:
+            raise ValueError("Set OLLAMA_API_KEY for direct Ollama Cloud requests")
+        headers["Authorization"] = f"Bearer {key}"
+    return host + "/api/chat", headers, payload
 
 
 def _openai_result(body):
@@ -219,12 +254,19 @@ def _ollama_result(body):
     return message["content"], usage
 
 
-def generate(settings, messages, schema=None) -> dict:
+def generate(settings, messages, schema=None, *, before_request=None) -> dict:
     """Make one request and reject failures, refusals, and truncated responses."""
+    if settings["provider"] == "codex":
+        from .codex import generate as generate_codex
+        if schema is not None:
+            raise ValueError("Codex translations use text with inline references")
+        return generate_codex(settings, messages, before_request)
     url, headers, payload = build_request(settings, messages, schema)
     provider_name = "OpenAI" if settings["provider"] == "openai" else "Ollama"
     try:
-        with httpx.Client(timeout=settings["timeout"]) as client:
+        with httpx.Client(timeout=settings["timeout"], trust_env=settings.get("route") != "ollama_local") as client:
+            if before_request is not None:
+                before_request()
             response = client.post(url, headers=headers, json=payload)
             response.raise_for_status()
             try:

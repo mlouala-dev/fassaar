@@ -11,14 +11,20 @@ from datetime import datetime, timezone
 from pathlib import Path
 from time import perf_counter
 
-from . import DEFAULT_CONFIG, DEFAULT_FREQUENCY_LIST, DEFAULT_INDEX, DEFAULT_LEXICON
+from . import quran_context
 from .report_v2.lexicon import build_catalogue, hydrate_catalogue, retrieve_catalogue
 from .report_v2.pipeline import (RESPONSE_SCHEMA, TEXT_OUTPUT_VERSION, prompt_char_count,
-                                 translation_text, validate_response, validate_text_response)
+                                translation_text, validate_response, validate_text_response)
 from .report_v2.selection import fit_catalogue
+from .report_v2.profiles import profile_for
 from .report_v2.providers import generate, load_settings, public_settings
 from .report_v2.render import render_html
 from .report_v2.projection import INPUT_VERSION
+
+
+from . import DEFAULT_INDEX
+
+HERE = Path(__file__).resolve().parent
 
 
 def positive(value):
@@ -35,7 +41,7 @@ def nonnegative(value):
     return value
 
 
-def build_parser():
+def build_parser(*, language_help="Target language; defaults to the YAML setting or french."):
     parser = argparse.ArgumentParser(
         description="Experimental source-grounded Arabic translation with a linked HTML report. "
                     "Reads the multi-lexicon SQLite database without modifying it.")
@@ -43,13 +49,18 @@ def build_parser():
     source.add_argument("--text", "-t", help="Arabic source text.")
     source.add_argument("--file", "-f", type=Path, help="UTF-8 source text file.")
     source.add_argument("--stdin", action="store_true", help="Read the complete source from stdin.")
-    parser.add_argument("--lang", "-l", help="Target language; defaults to the YAML setting or french.")
-    parser.add_argument("--provider", type=str.lower, choices=("ollama", "openai", "chatgpt"),
+    parser.add_argument("--lang", "-l", help=language_help)
+    parser.add_argument("--provider", type=str.lower, choices=("ollama", "openai", "chatgpt", "codex", "ollama_local", "ollama_cloud"),
                         help="chatgpt is an alias for OpenAI's API.")
+    parser.add_argument("--codex-fast", action="store_true",
+                        help="Request Codex Fast mode (higher usage, subject to availability).")
+    parser.add_argument("--codex-path", default="codex", help="Codex CLI executable (ChatGPT login).")
+    parser.add_argument("--codex-batch-chars", type=positive, default=120000,
+                        help="Split Codex batches above this many prompt characters.")
     parser.add_argument("--model", "-m", help="Override the selected provider's configured model.")
     parser.add_argument("--definitions-model",
                         help="Model for cited definitions; defaults to the main translation model.")
-    parser.add_argument("--definitions-provider", type=str.lower, choices=("ollama", "openai", "chatgpt"),
+    parser.add_argument("--definitions-provider", type=str.lower, choices=("ollama", "openai", "chatgpt", "codex", "ollama_local", "ollama_cloud"),
                         help="Provider for cited definitions; defaults to the main provider.")
     parser.add_argument("--definitions-thinking", choices=("off", "on", "none", "minimal", "low", "medium", "high", "xhigh", "max"),
                         help="Override reasoning/thinking for the definition translation model.")
@@ -57,14 +68,16 @@ def build_parser():
                         help="Model response: natural text with inline [m-ID] notes (default), or the original JSON contract.")
     parser.add_argument("--json-mode", choices=("auto", "schema", "prompt"), default="auto",
                         help="JSON enforcement; explicit schema/prompt also selects JSON output unless --output-format is given.")
-    parser.add_argument("--config", "-c", type=Path, default=DEFAULT_CONFIG)
-    parser.add_argument("--lexicon-db", type=Path, default=DEFAULT_LEXICON)
-    parser.add_argument("--lexicon-index", type=Path, default=DEFAULT_INDEX,
+    parser.add_argument("--config", "-c", type=Path, default=HERE / "config.yml")
+    parser.add_argument("--lexicon-db", type=Path, default=HERE / "rsc" / "lexicon.sqlite")
+    parser.add_argument("--lexicon-index", type=Path,
+                        default=DEFAULT_INDEX,
                         help="Disposable local search index; built automatically and reused.")
     parser.add_argument("--rebuild-index", action="store_true",
                         help="Rebuild the local search index without modifying the lexicon.")
-    parser.add_argument("--frequency-list", type=Path, default=DEFAULT_FREQUENCY_LIST,
-                        help="One word per line, most frequent first; definitions for the rarest words are selected first.")
+    from .report_v2.frequency import default_path
+    parser.add_argument("--frequency-list", type=Path, default=default_path(),
+                        help="Corpus SQLite index or custom frequency list, most frequent first.")
     parser.add_argument("--lexicon", action="append", dest="lexicons", metavar="SLUG",
                         help="Restrict lookup to this lexicon slug (repeatable); default: all.")
     parser.add_argument("--list-lexicons", action="store_true", help="List sources and exit without a model call.")
@@ -77,8 +90,13 @@ def build_parser():
                         help="Follow unambiguous lexical cross-references this many levels (default: 1).")
     parser.add_argument("--max-meanings", type=nonnegative, default=0,
                         help="Extra total definition limit; 0 leaves per-term and prompt limits active.")
-    parser.add_argument("--meanings-per-term", type=positive, default=4,
-                        help="Maximum semantic meaning blocks per source occurrence (default: 4).")
+    from .report_v2.demand import add_options
+    add_options(parser)
+    parser.set_defaults(semantic_mode="off")
+    parser.add_argument("--screen-provider", choices=("off", "ollama_local", "ollama_cloud", "openai"), default="off")
+    parser.add_argument("--screen-model", default="gemma4:31b")
+    parser.add_argument("--meanings-per-term", type=positive, default=3,
+                        help="Upper bound on the adaptive one-to-three references per occurrence.")
     parser.add_argument("--max-prompt-chars", type=positive, default=500000,
                         help="Automatically fit rare-word definitions within this prompt budget (default: 500000).")
     parser.add_argument("--max-output-tokens", type=positive, default=16384)
@@ -106,15 +124,14 @@ def build_parser():
 def _check_destinations(args):
     destinations = ([args.html] if args.html else []) + ([args.json_path] if args.json_path else [])
     resolved = [path.resolve() for path in destinations]
-    protected = {args.lexicon_db.resolve(), args.config.resolve(), args.frequency_list.resolve(),
-                 args.lexicon_index.resolve()}
-    if args.file:
-        protected.add(args.file.resolve())
-    index_protected = {args.lexicon_db.resolve(), args.config.resolve(), args.frequency_list.resolve()}
+    index_protected = {args.lexicon_db.resolve(), args.config.resolve(), args.frequency_list.resolve(),
+                       quran_context.DATABASE.resolve(), quran_context.EDITION_FILE.resolve(),
+                       *(p.resolve() for p in quran_context.ARABIC_DIR.glob("*.txt"))}
     if args.file:
         index_protected.add(args.file.resolve())
     if args.lexicon_index.resolve() in index_protected:
         raise ValueError("Search index would overwrite an input file")
+    protected = index_protected | {args.lexicon_index.resolve()}
     if len(set(resolved)) != len(resolved):
         raise ValueError("HTML and JSON destinations must be different files")
     for path in resolved:
@@ -136,13 +153,19 @@ def _write_outputs(args, report):
         args.json_path.write_text(data, encoding="utf-8")
 
 
+def _codex_options(args, settings):
+    if settings["provider"] == "codex":
+        settings.update(codex_path=args.codex_path, codex_batch_chars=args.codex_batch_chars,
+                        codex_fast=args.codex_fast)
+
+
 def _definition_settings(args, settings):
     """Reuse the main model unless an independent definition model is selected."""
     if not any((args.definitions_provider, args.definitions_model, args.definitions_thinking)):
         result = deepcopy(settings)
     else:
-        provider = args.definitions_provider or settings["provider"]
-        same_provider = ("openai" if provider == "chatgpt" else provider) == settings["provider"]
+        provider = args.definitions_provider or settings.get("route", settings["provider"])
+        same_provider = ("openai" if provider == "chatgpt" else provider) == settings.get("route", settings["provider"])
         result = load_settings(
             args.config, provider=provider,
             model=args.definitions_model or (settings["model"] if same_provider else None),
@@ -150,25 +173,46 @@ def _definition_settings(args, settings):
                       args.thinking if same_provider else None),
             timeout=args.timeout, max_output_tokens=args.max_output_tokens,
             context_size=args.context_size, require_api_key=not args.prepare_only)
+    _codex_options(args, result)
     result["target_language"] = settings["target_language"]
     result["output_format"] = "text"
     return result
 
 
-def _plain_definition(raw):
+def _plain_translation(raw, kind):
     """Reject machine contracts/annotation markers instead of publishing them as prose."""
     if not isinstance(raw, str) or not raw.strip():
-        raise ValueError("Definition model returned empty text")
+        raise ValueError(f"{kind} model returned empty text")
     text = raw.strip()
     if "```" in text or re.search(r"\[(?:m-\d|\d+\])|</?[A-Za-z][^>]*>", text):
-        raise ValueError("Definition model returned notes or formatting instead of plain text")
-    try:
-        parsed = json.loads(text)
-    except ValueError:
-        parsed = None
-    if isinstance(parsed, (dict, list)):
-        raise ValueError("Definition model returned JSON instead of plain text")
+        raise ValueError(f"{kind} model returned notes or formatting instead of plain text")
+    if text.startswith(("{", "[")):
+        try:
+            json.loads(text)
+        except ValueError:
+            pass
+        else:
+            raise ValueError(f"{kind} model returned JSON instead of plain text")
     return text
+
+
+def _plain_definition(raw, source=""):
+    text = _plain_translation(raw, "Definition")
+    # A standalone Arabic gloss sometimes triggers a heading followed by a
+    # whole dictionary entry. Fail validation before persisting such a note.
+    if (re.fullmatch(r"[\u0621-\u063a\u0641-\u065f\u0670\u0671]+", source.strip())
+            and re.search(r"\n\s*\n", text)):
+        raise ValueError("A one-word definition returned multiple paragraphs")
+    return text
+
+
+def _plain_book_title(raw):
+    title = _plain_translation(raw, "Book title")
+    if len(title.splitlines()) != 1 or re.search(
+        r"\b[mM]-\d+\b|\[|\]|\*|`|__|^_.+_$|^#{1,6}\s|^[-+>]\s|^\{", title
+    ):
+        raise ValueError("Expected a single-line book title without annotations or formatting")
+    return title
 
 
 def translate_definition(args, block, language, settings):
@@ -181,16 +225,18 @@ def translate_definition(args, block, language, settings):
         candidates = retrieve_catalogue(
             args.lexicon_db, text, lexicons=args.lexicons,
             reference_depth=args.reference_depth, index_path=args.lexicon_index)
+        from .report_v2.preparation import resolve
+        semantic_path = resolve(args,text,candidates,definition=True)
         selected, messages, _size = fit_catalogue(
             candidates, text, language, args.rules, args.frequency_list,
             args.max_prompt_chars, max_meanings=args.max_meanings,
-            meanings_per_term=args.meanings_per_term, output_format="text", include_notes=False)
+            meanings_per_term=args.meanings_per_term, semantic_index=semantic_path, output_format="text", include_notes=False)
         response = generate(settings, messages)
         record.update(supplied_references=selected.get("supplied_references", []),
                       prompt={"messages": messages, "request": response["request"]},
                       usage=response.get("usage", {}),
                       model_response={"text": response["text"], **response.get("metadata", {})})
-        record.update(status="completed", text=_plain_definition(response["text"]))
+        record.update(status="completed", text=_plain_definition(response["text"], text))
     except (ValueError, OSError, RuntimeError, sqlite3.Error) as exc:
         record.update(status="failed", error=str(exc))
     return record
@@ -221,6 +267,9 @@ def report_settings(args):
                              thinking=args.thinking, timeout=args.timeout,
                              max_output_tokens=args.max_output_tokens, context_size=args.context_size,
                              require_api_key=not args.prepare_only, json_mode=args.json_mode)
+    _codex_options(args, settings)
+    if settings["provider"] == "codex" and output_format != "text":
+        raise ValueError("Codex translations require --output-format text")
     language = args.lang or settings.get("target_language", "french")
     if not language.strip():
         raise ValueError("Target language is empty")
@@ -229,15 +278,7 @@ def report_settings(args):
     return settings
 
 
-def generate_report(args, text, *, settings=None, definition_ranges=None,
-                    translate_definitions=None, catalogue_retriever=None):
-    """Build a report once, without writing artifacts or importing the legacy pipeline."""
-    if not text.strip():
-        raise ValueError("Source text is empty")
-    settings = deepcopy(settings) if settings is not None else report_settings(args)
-    language, output_format = settings["target_language"], settings["output_format"]
-    enabled = args.translate_definitions if translate_definitions is None else translate_definitions
-    definition_settings = _definition_settings(args, settings) if enabled else None
+def lookup_candidates(args, text, definition_ranges, catalogue_retriever):
     lookup_text = text
     if definition_ranges is not None:
         characters = [" " for _ in text]
@@ -246,7 +287,6 @@ def generate_report(args, text, *, settings=None, definition_ranges=None,
                 raise ValueError("Definition lookup range is outside the translation input")
             characters[start:end] = text[start:end]
         lookup_text = "".join(characters)
-    started = perf_counter()
     stem_hints = None
     if args.stem:
         try:
@@ -254,24 +294,63 @@ def generate_report(args, text, *, settings=None, definition_ranges=None,
             stem_hints = FarasaStemmer().stem(lookup_text).split()
         except Exception as exc:
             raise ValueError("Farasa stemming failed; check Java/Farasa or omit --stem") from exc
-    print("Retrieving multi-lexicon evidence from the local index...", file=sys.stderr)
     retrieval_options = {
         "lemmas": list(args.lemma),
         "stem_hints": stem_hints,
         "reference_depth": args.reference_depth,
     }
+    kind = getattr(args, "source_context", {}).get("type")
+    if kind in ("bab", "kitab", "fasl"):
+        retrieval_options["source_kind"] = kind
     if catalogue_retriever is None:
         candidates = retrieve_catalogue(args.lexicon_db, lookup_text, lexicons=args.lexicons,
                                         index_path=args.lexicon_index, rebuild_index=args.rebuild_index,
                                         **retrieval_options)
     else:
         candidates = catalogue_retriever(lookup_text, **retrieval_options)
+    return candidates
+
+
+def generate_report(args, text, *, settings=None, definition_ranges=None,
+                    translate_definitions=None, catalogue_retriever=None, book_title=False,
+                    quran_matches=None, defer=False):
+    """Build a report once, without writing artifacts or importing the legacy pipeline."""
+    if not text.strip():
+        raise ValueError("Source text is empty")
+    settings = deepcopy(settings) if settings is not None else report_settings(args)
+    if book_title:
+        settings["output_format"] = "text"
+        translate_definitions = False
+    language, output_format = settings["target_language"], settings["output_format"]
+    quran = [] if book_title else quran_context.references(text, language, quran_matches)
+    enabled = args.translate_definitions if translate_definitions is None else translate_definitions
+    definition_settings = _definition_settings(args, settings) if enabled else None
+    started = perf_counter()
+    candidates = lookup_candidates(args, text, definition_ranges, catalogue_retriever)
     retrieved_at = perf_counter()
+    from .report_v2.preparation import resolve
+    semantic_path = resolve(args,text,candidates)
+    from .report_v2.preselection import enabled as screening_enabled
+    context = getattr(args, "source_context", {"type": "book_title" if book_title else "passage"})
+    # Keep explicit JSON and bibliographic output contracts separate from passage prompts.
+    profile = profile_for(settings.get("model")) if output_format == "text" and not book_title else "B"
+    screening = None
+    if screening_enabled(args):
+        route = args.screen_provider
+        screening = load_settings(args.config, provider=route, model=args.screen_model,
+                                  thinking=None if route == "openai" else "off",
+                                  timeout=args.timeout or 160, require_api_key=False)
+        screening.update(output_format="text", json_object=True)
+        if route != "openai":
+            screening["options"] = {"temperature": 0}
     catalogue, messages, prompt_size = fit_catalogue(
         candidates, text, language, args.rules, args.frequency_list,
         args.max_prompt_chars, max_meanings=args.max_meanings,
-        meanings_per_term=args.meanings_per_term,
-        json_mode=settings.get("json_mode", "schema"), output_format=output_format)
+        meanings_per_term=args.meanings_per_term, semantic_index=semantic_path,
+        json_mode=settings.get("json_mode", "schema"), output_format=output_format,
+        include_notes=not book_title, book_title=book_title, quran=quran,
+        preselection=context if screening else None, screen_settings=screening,
+        h_context=context if profile == "H" else None)
     selected_at = perf_counter()
     expected_definitions = {block["reference"]: block["definition"] for block in catalogue["blocks"]}
     catalogue = hydrate_catalogue(args.lexicon_db, catalogue)
@@ -279,7 +358,7 @@ def generate_report(args, text, *, settings=None, definition_ranges=None,
         raise ValueError("Lexicon definitions changed during preparation; rebuild the index and retry")
     hydrated_at = perf_counter()
     print(f'Catalogue: {len(catalogue["blocks"])}/{len(candidates["blocks"])} meaning blocks; '
-          f'{prompt_size:,}/{args.max_prompt_chars:,} prompt characters (rarest words first).',
+          f'{prompt_size:,}/{args.max_prompt_chars:,} prompt characters (coverage, rarity and ambiguity).',
           file=sys.stderr)
     # The archival catalogue is hydrated after projection and cannot add
     # provenance fields to the already prepared model input.
@@ -301,29 +380,37 @@ def generate_report(args, text, *, settings=None, definition_ranges=None,
                   "retrieved_references", [block["reference"] for block in candidates["blocks"]]),
                   "supplied": catalogue.get("supplied_references", [block["reference"] for block in catalogue["blocks"]]),
                   "cited": []},
-              "prompt": {"messages": messages,
+              "prompt": {"profile": profile, "messages": messages,
                          "response_schema": RESPONSE_SCHEMA if output_format == "json" else None}}
+    if quran:
+        report["quran_references"] = quran
+    audit = catalogue.get("selection", {}).get("preselection") or {}
+    if audit.get("status") == "fallback":
+        report["warnings"].append("Screening unavailable. Used the local lexical ranking.")
+    if audit.get("invalid_decisions"):
+        report["warnings"].append("Some screening decisions were missing or invalid and were excluded.")
     report["settings"]["strict_citations"] = args.strict_citations
     report["settings"].update(showcase=args.showcase, referenced_only=args.referenced_only,
-                             translate_definitions=args.translate_definitions)
+                             translate_definitions=False if book_title else args.translate_definitions)
     report["definition_translations"] = []
     if definition_settings is not None:
         report["definition_translation_settings"] = public_settings(definition_settings)
     if output_format == "json" and settings.get("json_mode") == "prompt":
         report["warnings"].append("JSON format was requested through the prompt; provider schema "
                                   "enforcement is disabled. The script still validates the complete response.")
-    if args.prepare_only:
-        report["warnings"].append("PREVIEW ONLY: no model was called and no translation was generated.")
-    else:
-        print(f'Translating with {settings["provider"]}: {settings["model"]} '
-              f'({len(catalogue["blocks"])} meaning blocks; {prompt_size:,} prompt characters)...',
-              file=sys.stderr)
-        response = generate(settings, messages, RESPONSE_SCHEMA if output_format == "json" else None)
+    def complete(response):
+        if getattr(args, "progress", None):
+            args.progress("references")
         generated_at = perf_counter()
         report["model_response"] = {"text": response["text"], **response.get("metadata", {})}
-        validator = validate_text_response if output_format == "text" else validate_response
-        report.update(validator(response["text"], catalogue, text,
-                                strict_citations=args.strict_citations))
+        if book_title:
+            title = _plain_book_title(response["text"])
+            report.update(translation=title, segments=[{"text": title, "note_ids": []}],
+                          annotations=[], unplaced_annotations=[], cited_references=[])
+        else:
+            validator = validate_text_response if output_format == "text" else validate_response
+            report.update(validator(response["text"], catalogue, text,
+                                    strict_citations=args.strict_citations))
         if report.get("validation_warnings"):
             report["warnings"].extend(report["validation_warnings"])
             report["status"] = "completed_with_warnings"
@@ -337,8 +424,21 @@ def generate_report(args, text, *, settings=None, definition_ranges=None,
             definitions_started = perf_counter()
             _translate_definitions(args, report, definition_settings)
             report["timings"]["definition_translation_seconds"] = perf_counter() - definitions_started
-    report["timings"]["total_seconds"] = perf_counter() - started
-    return report
+        report["timings"]["total_seconds"] = perf_counter() - started
+        return report
+
+    if args.prepare_only:
+        report["warnings"].append("PREVIEW ONLY: no model was called and no translation was generated.")
+        report["timings"]["total_seconds"] = perf_counter() - started
+        return report
+    if defer:
+        from .report_v2.codex import Pending
+        return Pending(messages, set(report["manifests"]["supplied"]), complete)
+    print(f'Translating with {settings["provider"]}: {settings["model"]} '
+          f'({len(catalogue["blocks"])} meaning blocks; {prompt_size:,} prompt characters)...',
+          file=sys.stderr)
+    return complete(generate(settings, messages, RESPONSE_SCHEMA if output_format == "json" else None,
+                             before_request=getattr(args, "before_main_request", None)))
 
 
 def main(argv=None):

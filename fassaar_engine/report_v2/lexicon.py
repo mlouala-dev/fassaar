@@ -16,8 +16,10 @@ import copy
 import json
 
 from .analysis import (analyse_occurrences, normalize_form, phrase_occurrence,
-                       search_hypotheses, token_spans, vocalization_conflict)
+                       search_hypotheses, token_spans, vowel_agreement)
+from .definition_text import complete_definition
 from .search_index import open_search_index, fold_form
+from .morphology import open_reader
 
 
 def normalize(text: str) -> str:
@@ -107,6 +109,45 @@ def build_catalogue(
                       max_meanings, reference_depth)
     finally:
         connection.close()
+
+
+def _source_definition(connection, objects, block, meaning):
+    """Reconstruct the indexed slice and keep evidence for every covered row."""
+    article = block.get("article") or {}
+    text = article.get("article_text", "")
+    definition = complete_definition(meaning, text)
+    if definition != meaning:
+        start = text.index(meaning)
+        first = text.count("\n", 0, start) + 1
+        last = first + definition.count("\n")
+        block["article_span"] = {"start": start, "end": start + len(definition),
+                                 "meaning_end": start + len(meaning)}
+        if "article_source_rows" in objects:
+            rows = connection.execute(
+                "SELECT br.*,ar.position evidence_position FROM article_source_rows ar "
+                "JOIN book_rows br ON br.id=ar.source_row_id WHERE ar.article_id=? "
+                "AND ar.role='body' AND ar.position BETWEEN ? AND ? ORDER BY ar.position",
+                (article["article_id"], first, last))
+            block["source_rows"] = _evidence_rows(rows)
+            return definition
+    if "sense_source_rows" in objects:
+        rows = connection.execute(
+            "SELECT br.*,ssr.position evidence_position FROM sense_source_rows ssr "
+            "JOIN book_rows br ON br.id=ssr.source_row_id WHERE ssr.sense_id=? ORDER BY ssr.position",
+            (block["sense_id"],))
+        block["source_rows"] = _evidence_rows(rows)
+    return definition
+
+
+def _evidence_rows(rows):
+    result = []
+    for row in rows:
+        evidence = dict(row)
+        evidence["source_row_id"] = evidence.pop("id")
+        raw = evidence.pop("content")
+        evidence["raw_html"] = raw.decode("utf-8", errors="replace") if isinstance(raw, bytes) else str(raw or "")
+        result.append(evidence)
+    return result
 
 
 def _build(c, path, text, selected, lemmas, cap, depth):
@@ -234,7 +275,7 @@ def _build(c, path, text, selected, lemmas, cap, depth):
     blocks, by_entry, by_id, warnings = [], defaultdict(list), {}, []
     omitted_ids, expanded = set(), set()
     omitted_by_source = defaultdict(set)
-    article_cache, rows_cache, notes_cache = {}, {}, {}
+    article_cache, notes_cache = {}, {}
 
     def add_entry(entry_id):
         if entry_id in expanded:
@@ -284,19 +325,7 @@ def _build(c, path, text, selected, lemmas, cap, depth):
                         if article_cache[article_id] is not None:
                             article_cache[article_id]["article_id"] = article_id
                     block["article"] = article_cache[article_id]
-                    if sense_id not in rows_cache:
-                        rows_cache[sense_id] = []
-                        if "sense_source_rows" in objects:
-                            for evidence in c.execute(
-                                "SELECT br.*,ssr.position evidence_position FROM sense_source_rows ssr "
-                                "JOIN book_rows br ON br.id=ssr.source_row_id "
-                                "WHERE ssr.sense_id=? ORDER BY ssr.position", (sense_id,)):
-                                evidence = dict(evidence)
-                                evidence["source_row_id"] = evidence.pop("id")
-                                raw = evidence.pop("content")
-                                evidence["raw_html"] = raw.decode("utf-8", errors="replace") if isinstance(raw, bytes) else str(raw or "")
-                                rows_cache[sense_id].append(evidence)
-                    block["source_rows"] = rows_cache[sense_id]
+                    block["definition"] = _source_definition(c, objects, block, meaning["meaning_text"])
                     if article_id not in notes_cache:
                         notes_cache[article_id] = []
                         if "article_notes" in objects:
@@ -388,6 +417,10 @@ def _fallback_query_reason(surface: str, *, explicit_expression: bool = False) -
     if not lexical:
         return ("patronymic_reporting_fragment" if any(key in _PATRONYMIC_WORDS for key in keys)
                 else "reporting_or_function_fragment")
+    # A window can lose the patronymics around an honorific, leaving
+    # e.g. خلف ﷺ سعد as a spurious phrase in a quoted report.
+    if "صلى الله عليه وسلم" in " ".join(keys) and all(key in _PERSONAL_NAME_CUES for key in lexical):
+        return "personal_name_only_fragment"
     if len(keys) > 1 and any(key in _PATRONYMIC_WORDS for key in keys):
         # A patronymic plus known personal-name cues and otherwise only names/
         # reporting glue cannot select a lexical sense from arbitrary examples.
@@ -400,6 +433,23 @@ def _fallback_query_reason(surface: str, *, explicit_expression: bool = False) -
         if (not unknown_verbal_form and any(key in _PERSONAL_NAME_CUES for key in lexical)
                 and len(lexical) <= 2 and all(index not in (0,len(keys)-1) for index in patronymic_positions)):
             return "patronymic_name_like_fragment"
+    return None
+
+
+def _family_explanation(text, form):
+    """Find a named definition or an explained quotation, not an arbitrary root mention."""
+    if len(form) < 3 or " " in form:
+        return None
+    labels = {form, "ال"+form, "و"+form, "وال"+form}
+    for word, start, end in token_spans(text):
+        if normalize_form(word) not in labels:
+            continue
+        tail = normalize_form(text[end:end+170]).strip(' »”")،.؛')
+        # A quoted occurrence followed by an explanation, or a headword
+        # followed directly by a definitional construction.
+        if re.match(r"^:?\s*(?:هو أن|هي أن|أن |أي |يعني |وهو |وهي |هو |هي )", tail):
+            return {"normalized_label": form, "start": start, "end": min(len(text), end+340),
+                    "explains_occurrence": True}
     return None
 
 
@@ -421,7 +471,7 @@ def _search_block(row: dict) -> dict:
 def retrieve_catalogue(db_path: Path, text: str, *, lexicons: list[str] | None = None,
                        lemmas: list[str] | None = None, reference_depth: int = 1,
                        index_path: Path | None = None, rebuild_index: bool = False,
-                       stem_hints: list[str] | None = None) -> dict:
+                       stem_hints: list[str] | None = None, source_kind=None) -> dict:
     """Retrieve bounded original meanings, leaving archive hydration until selection.
 
     Unlike the legacy comparison path, this does not expand every matched root
@@ -432,7 +482,7 @@ def retrieve_catalogue(db_path: Path, text: str, *, lexicons: list[str] | None =
     with open_catalogue_lookup(db_path, lexicons=lexicons, index_path=index_path,
                                rebuild_index=rebuild_index) as lookup:
         return lookup.retrieve(text, lemmas=lemmas, reference_depth=reference_depth,
-                               stem_hints=stem_hints)
+                               stem_hints=stem_hints, source_kind=source_kind)
 
 
 @contextmanager
@@ -441,11 +491,13 @@ def open_catalogue_lookup(db_path: Path, *, lexicons: list[str] | None = None,
     """Reuse a search index and its form inventory across source texts."""
     path = Path(db_path).resolve(strict=True)
     with open_search_index(path, index_path, rebuild=rebuild_index) as (index, stats, warnings):
-        yield _CatalogueLookup(path, index, stats, warnings, lexicons)
+        with open_reader(stats, warnings) as morphology:
+            yield _CatalogueLookup(path, index, stats, warnings, lexicons, morphology)
 
 
 class _CatalogueLookup:
-    def __init__(self, path, index, stats, warnings, lexicons):
+    def __init__(self, path, index, stats, warnings, lexicons, morphology=None):
+        self.morphology = morphology
         self.path = path
         self.index = index
         self.stats = stats
@@ -461,13 +513,14 @@ class _CatalogueLookup:
         self.known_forms.update(row[0] for row in index.execute("SELECT form FROM form_aliases"))
         self.known_forms.update(row[0] for row in index.execute("SELECT form FROM gloss_forms"))
 
-    def retrieve(self, text, *, lemmas=None, reference_depth=1, stem_hints=None):
+    def retrieve(self, text, *, lemmas=None, reference_depth=1, stem_hints=None, source_kind=None):
         if reference_depth < 0:
             raise ValueError("reference_depth must be non-negative")
         index, stats, path = self.index, self.stats, self.path
         available, allowed, known_forms = self.available, self.allowed, self.known_forms
         warnings = list(self.warnings)
-        occurrences,unassigned_hints = analyse_occurrences(text,known_forms,stem_hints)
+        occurrences,unassigned_hints = analyse_occurrences(text,known_forms,stem_hints,morphology=self.morphology)
+        indexed_tokens = sum("morphology" in row for row in occurrences)
         name_components = set()
         for width in range(3,6):
             for offset in range(len(occurrences)-width+1):
@@ -482,6 +535,7 @@ class _CatalogueLookup:
         query_cache, entry_cache, fts_cache = {},{},{}
         rejected_retrieval, rejection_counts, rejected_keys = [],Counter(),set()
         fts_queries = 0
+        trigram_rows = {}
         select = ("SELECT m.*,e.lexicon_slug,e.lexicon_name,e.headword,e.root_text "
                   "FROM meaning_records m JOIN entry_keys e ON e.entry_id=m.entry_id ")
 
@@ -530,6 +584,8 @@ class _CatalogueLookup:
                 "WHERE meaning_fts MATCH ? AND e.lexicon_slug IN (" + ",".join("?" for _ in allowed_values) + ") "
                 "ORDER BY bm25(meaning_fts),m.meaning_id LIMIT ?",
                 (expression,*allowed_values,_MAX_FTS_HITS))]
+            if query.count(" ") == 2:
+                trigram_rows[query] = rows
             # FTS token adjacency ignores punctuation. Verify the actual source
             # wording before claiming an expression is attested verbatim.
             wanted = normalize_form(query).split()
@@ -553,6 +609,8 @@ class _CatalogueLookup:
 
         def candidates_for(occurrence, phrase_rows=None):
             pool = {}
+            stems = {a["form"]: a["vocalized_stem"] for a in occurrence["analyses"]
+                     if "vocalized_stem" in a}
             clause_words = {normalize_form(word) for word,_,_ in token_spans(occurrence["context"])
                             if normalize_form(word) not in _STOP_WORDS}
 
@@ -574,9 +632,21 @@ class _CatalogueLookup:
                 # Positive alias evidence belongs to its supporting sense, rather
                 # than indiscriminately privileging every sense of the entry.
                 support = bool(alias and alias["meaning_id"] == row["meaning_id"])
-                conflict = vocalization_conflict(occurrence["term"],row["headword"])
+                agreement = vowel_agreement(stems.get(matched_form, occurrence["term"]), row["headword"])
+                conflict = agreement < 0
+                if matched_form in stems and conflict:
+                    reject("segmented_vowel_conflict", occurrence["term"],
+                           references=(f"m-{row['meaning_id']}",))
+                    return
+                direct = normalize_form(row["headword"]) == matched_form
+                if kind == "family_context" and direct and not alias and not phrase:
+                    span = _family_explanation(row["definition"], matched_form)
+                    if span:
+                        row = dict(row, support_spans=json.dumps([span]))
+                        kind = "verified_inline_gloss"
+                        semantic = True
                 overlap = len(clause_words.intersection(normalize_form(row["definition"]).split()))
-                priority = (0 if support else 1,0 if semantic else 1,int(conflict),tier,-min(overlap,4),
+                priority = (not semantic, conflict, -agreement, not direct, not support, tier, -min(overlap,4),
                             row["sense_position"],row["meaning_position"],row["meaning_id"])
                 previous = pool.get(row["meaning_id"])
                 if previous is not None and previous["priority"] <= priority:
@@ -584,6 +654,8 @@ class _CatalogueLookup:
                 pool[row["meaning_id"]] = {"row":row,"method":method,"priority":priority,
                                           "alias":alias,"phrase":phrase,
                                           "evidence_kind":kind,
+                                          "segmented":matched_form in stems,
+                                          "agreement": agreement, "direct": direct,
                                           "vocalization_conflict":conflict,
                                           "matched_form":matched_form or occurrence["normalized"]}
 
@@ -604,6 +676,15 @@ class _CatalogueLookup:
                         record = index.execute(select + "WHERE m.meaning_id=?",(row[0],)).fetchone()
                         if record:
                             add(dict(record),"inline_gloss_label",1,matched_form=form)
+                # An unattested surface may be bi- + an attested feminine noun.
+                # Keep the original span and do not infer a trusted frequency lemma.
+                surface = occurrence["normalized"]
+                if (not pool and len(surface) >= 5 and surface.startswith("ب")
+                        and surface.endswith("ة") and occurrence["id"] not in name_components):
+                    for entry_id, alias in lookup(surface[1:]):
+                        if alias is None:
+                            for row in entry_meanings(entry_id):
+                                add(row, "preposition_hypothesis", 3, matched_form=surface[1:])
                 # Weaker spelling search is global fallback, not a quota for each
                 # source that happened not to contain an exact headword.
                 if not any(item["row"]["evidence_kind"] in ("lexical_definition","verified_inline_gloss")
@@ -612,15 +693,34 @@ class _CatalogueLookup:
                         form = analysis["form"]
                         for entry in index.execute("SELECT entry_id FROM entry_keys WHERE folded=?",(fold_form(form),)):
                             for row in entry_meanings(entry[0]):
-                                add(row,"alif_spelling_candidate",4)
+                                add(row,"alif_spelling_candidate",4,matched_form=form if form in stems else None)
                 if not pool and len(occurrence["normalized"]) >= 3:
-                    reason = ("personal_name_component" if occurrence["id"] in name_components else
-                              _fallback_query_reason(occurrence["term"]))
+                    reason = _fallback_query_reason(occurrence["term"])
+                    if not reason and occurrence["id"] in name_components:
+                        reason = "personal_name_component"
                     if reason:
                         reject(reason,occurrence["term"],start=occurrence.get("start"),end=occurrence.get("end"))
                     else:
                         for row in fts(occurrence["normalized"]):
                             add(row,"definition_text_candidate",5)
+                        if not pool and stems:
+                            # A derived verb may exist only as part of a dictionary expression.
+                            stem = next(iter(stems))
+                            if len(stem) >= 4 and not _fallback_query_reason(stem):
+                                for entry in index.execute(
+                                    "SELECT entry_id FROM entry_keys WHERE normalized>=? AND normalized<? "
+                                    "ORDER BY normalized,entry_id LIMIT 2", (stem+" ",stem+"!")):
+                                    for row in entry_meanings(entry[0])[:2]:
+                                        add(row,"definition_text_candidate",5,matched_form=stem)
+                            if not pool and len(stem) >= 4 and not _fallback_query_reason(stem):
+                                for row in fts(stem):
+                                    # Require a vocalized match in a cognate article, not a quotation
+                                    # under an unrelated headword. Never search a bare root.
+                                    root = normalize_form(row["root_text"] or "")
+                                    if len(root) >= 3 and root in stem and any(
+                                            normalize_form(word) == stem and vowel_agreement(stems[stem],word) >= 2
+                                            for word,_,_ in token_spans(row["definition"])):
+                                        add(row,"definition_text_candidate",5,matched_form=stem)
             else:
                 for row in phrase_rows:
                     add(row,"attested_phrase",1,phrase=True)
@@ -675,13 +775,14 @@ class _CatalogueLookup:
                     "entry_id":row["entry_id"],"headword":row["headword"],
                     "lexicon_slug":row["lexicon_slug"],"match_type":item["method"],
                     "matched_form":item["matched_form"],"references":[],"reference_support":{},
-                    "match_confidence":"uncertain" if ("hypothesis" in item["method"] or item["method"] in
+                    "match_confidence":"uncertain" if (item["segmented"] or "hypothesis" in item["method"] or item["method"] in
                         ("definition_text_candidate","alias_related_entry","alif_spelling_candidate") or item["vocalization_conflict"]) else "trusted"})
                 candidate["references"].append(block["reference"])
                 reference_support = {"match_type":item["method"],"matched_form":item["matched_form"],
                     "evidence_kind":item["evidence_kind"],
+                    "vowel_agreement": item["agreement"], "direct_headword": item["direct"],
                     "vocalization_conflict":item["vocalization_conflict"],
-                    "match_confidence":"uncertain" if ("hypothesis" in item["method"] or item["method"] in
+                    "match_confidence":"uncertain" if (item["segmented"] or "hypothesis" in item["method"] or item["method"] in
                         ("definition_text_candidate","alias_related_entry","alif_spelling_candidate") or item["vocalization_conflict"]) else "trusted"}
                 if item["alias"] and item["alias"]["meaning_id"] == row["meaning_id"]:
                     alias = item["alias"]
@@ -693,7 +794,19 @@ class _CatalogueLookup:
                     detail["vocalization_conflict"] for detail in candidate["reference_support"].values())
             return list(by_entry.values())
 
-        for occurrence in occurrences:
+        from .lexical_policy import formula_positions
+        masked = formula_positions(text, occurrences, source_kind)
+        focus = source_kind in ("bab", "kitab", "fasl")
+        for pos, occurrence in enumerate(occurrences):
+            if pos in masked:
+                reject(masked[pos], occurrence["term"], start=occurrence["start"], end=occurrence["end"])
+                continue
+            if focus and occurrence["normalized"] not in _STOP_WORDS:
+                occurrence["heading_focus"] = True
+                focus = False
+            if (pos and occurrences[pos-1]["normalized"] in {"بيع", "البيع", "عقد", "عقود"}
+                    and occurrences[pos-1]["clause_id"] == occurrence["clause_id"]):
+                occurrence["technical_context"] = True
             candidates = candidates_for(occurrence)
             if candidates:
                 matches.append({**copy.deepcopy(occurrence),"candidates":candidates})
@@ -721,6 +834,9 @@ class _CatalogueLookup:
                 if reason:
                     reject(reason,text[start:end],start=start,end=end)
                     continue
+                # Keep mixed expressions (including legal phrases with particles).
+                if all(k in masked for k in range(offset, offset+size)):
+                    continue
                 rows = fts(query)
                 old_ids = {row["meaning_id"] for left,right,_,old_rows in phrase_hits
                            if left <= start and end <= right for row in old_rows}
@@ -732,6 +848,39 @@ class _CatalogueLookup:
             candidates = candidates_for(occurrence,rows)
             if candidates:
                 matches.append({**copy.deepcopy(occurrence),"candidates":candidates})
+
+        # Share the same FTS5 index, allowed dictionaries and query cache.
+        # Alignment verifies punctuation and variants against the original text.
+        from .quotations import align
+        def anchors(query):
+            if query not in trigram_rows:
+                fts(query)
+            return trigram_rows.get(query, ())
+
+        explained = []
+        surface = [word for word in occurrences if word["origin"] == "surface"]
+        masked_ids = {surface[pos]["id"] for pos in masked}
+        for hit, row in align(text, anchors) if stats["fts5"] else ():
+            group = [word for word in surface
+                     if hit["start"] <= word["start"] and word["end"] <= hit["end"]]
+            if not group or all(word["id"] in masked_ids for word in group):
+                continue
+            ref = hit["reference"]
+            explained.append(hit)
+            block = blocks_by_id.setdefault(ref, dict(_search_block(row), evidence_kind="phrase_attestation"))
+            block["explained_quote"] = hit
+            match = next((m for m in matches if m["origin"] == "phrase" and
+                          (m["start"],m["end"]) == (hit["start"],hit["end"])), None)
+            if match is None:
+                occurrence = phrase_occurrence(text, group, f"t{len(occurrences)+1}")
+                occurrences.append(occurrence)
+                match = dict(occurrence, candidates=[])
+                matches.append(match)
+            match["explained_quote"] = hit
+            detail = dict(match_type="explained_quote", matched_form=match["normalized"],
+                          evidence_kind="phrase_attestation", match_confidence="uncertain")
+            match["candidates"].insert(0, dict(detail, entry_id=row["entry_id"], headword=row["headword"],
+                lexicon_slug=row["lexicon_slug"], references=[ref], reference_support={ref:detail}))
 
         for number,lemma in enumerate(lemmas or [],1):
             key = normalize_form(lemma)
@@ -805,6 +954,8 @@ class _CatalogueLookup:
                 "occurrences":occurrences,"unmatched":list(dict.fromkeys(unmatched)),"warnings":warnings,
                 "database":{"path":str(path),"schema_version":stats["source_schema"]},
                 "retrieval_manifest":{"strategy":"bounded-local/1","retrieved_references":list(blocks_by_id),
+                    "morphology_enabled":self.morphology is not None,"morphology_hits":indexed_tokens,
+                    "explained_quotes":explained,
                     "index":stats,"fts_queries":fts_queries,"unassigned_stem_hints":unassigned_hints,
                     "candidate_limit_per_occurrence":_MAX_OCCURRENCE_MEANINGS,
                     "rejection_counts":dict(rejection_counts),"rejected_candidates":rejected_retrieval,
@@ -847,14 +998,17 @@ def hydrate_catalogue(db_path: Path, selected_catalogue: dict) -> dict:
             row = connection.execute(
                 "SELECT m.meaning_text,e.entry_type FROM meanings m JOIN senses s ON s.id=m.sense_id "
                 "JOIN entries e ON e.id=s.entry_id WHERE m.id=?",(block["meaning_id"],)).fetchone()
-            if row is None or row["meaning_text"] != block["definition"]:
+            if row is None:
                 raise ValueError("The lexical source changed after retrieval; rebuild its search index")
+            original = row["meaning_text"]
             block["entry_type"] = row["entry_type"]
             block["source_rows"],block["notes"] = [],[]
-            if "source_sense_units" not in objects:
-                continue
-            unit = connection.execute("SELECT * FROM source_sense_units WHERE sense_id=?",(block["sense_id"],)).fetchone()
+            unit = (connection.execute("SELECT * FROM source_sense_units WHERE sense_id=?",
+                                       (block["sense_id"],)).fetchone()
+                    if "source_sense_units" in objects else None)
             if unit is None:
+                if original != block["definition"]:
+                    raise ValueError("The lexical source changed after retrieval; rebuild its search index")
                 continue
             unit = dict(unit)
             for field in ("unit_kind","extraction_method","extraction_metadata_json","source_book_id"):
@@ -878,15 +1032,8 @@ def hydrate_catalogue(db_path: Path, selected_catalogue: dict) -> dict:
                             note["note_id"] = note.pop("id")
                             notes[article_id].append(note)
                 block["notes"] = notes[article_id]
-            if "sense_source_rows" in objects:
-                for evidence in connection.execute(
-                    "SELECT br.*,ssr.position evidence_position FROM sense_source_rows ssr "
-                    "JOIN book_rows br ON br.id=ssr.source_row_id WHERE ssr.sense_id=? ORDER BY ssr.position",(block["sense_id"],)):
-                    evidence = dict(evidence)
-                    evidence["source_row_id"] = evidence.pop("id")
-                    raw = evidence.pop("content")
-                    evidence["raw_html"] = raw.decode("utf-8",errors="replace") if isinstance(raw,bytes) else str(raw or "")
-                    block["source_rows"].append(evidence)
+            if _source_definition(connection, objects, block, original) != block["definition"]:
+                raise ValueError("The lexical source changed after retrieval; rebuild its search index")
         return result
     finally:
         connection.close()

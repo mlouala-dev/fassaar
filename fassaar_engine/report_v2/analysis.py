@@ -10,6 +10,8 @@ import re
 import unicodedata
 from bisect import bisect_left
 
+from .segmentation import segment
+
 
 MAX_HYPOTHESES = 4
 _BOUNDARIES = frozenset("\n\r.!?؛;،,:؟\"«»")
@@ -100,10 +102,16 @@ def search_hypotheses(surface: str, known_forms: set[str] | None = None) -> list
     # Only positive tanwin evidence licenses removal of accusative alif.
     if base.endswith("ا") and ("ًا" in marked or "اً" in marked):
         add(base[:-1], "accusative_alif_candidate", require_known=True)
+    if len(result) < MAX_HYPOTHESES:
+        for candidate in segment(base, surface, known_forms):
+            if not any(row["form"] == candidate["form"] for row in result):
+                result.append(candidate)
+                if len(result) == MAX_HYPOTHESES:
+                    break
     return result
 
 
-def vocalization_conflict(surface: str, headword: str) -> bool:
+def vowel_agreement(surface: str, headword: str) -> int:
     """Compare explicit internal vowels after a credible attached prefix.
 
     Unmarked letters do not establish a conflict, and final case vowels/tanwin
@@ -121,29 +129,42 @@ def vocalization_conflict(surface: str, headword: str) -> bool:
     source, target = clusters(surface),clusters(headword)
     source_key = "".join(row[0] for row in source)
     target_key = "".join(row[0] for row in target)
+    if not target_key:
+        return 0
+    prefix = ""
     if source_key != target_key:
         if not source_key.endswith(target_key):
-            return False
+            return 0
         prefix = source_key[:-len(target_key)]
         if prefix not in {"ال","وال","فال","بال","كال","لل","و","ف"}:
-            return False
+            return 0
         source = source[-len(target):]
-    vowels = frozenset("ًٌٍَُِْ")
-    for position, (left,right) in enumerate(zip(source,target)):
-        source_marks,target_marks = left[1],right[1]
-        if not source_marks or not target_marks:
+    matches = 0
+    for pos, ((letter, left), (_, right)) in enumerate(zip(source, target)):
+        if not left or not right:
             continue
-        if ("ّ" in source_marks) != ("ّ" in target_marks):
-            return True
-        if position < len(target)-1:
-            source_vowels,target_vowels = source_marks & vowels,target_marks & vowels
-            if source_vowels and target_vowels and source_vowels != target_vowels:
-                return True
-    return False
+        # Assimilation of the definite article does not change the lemma.
+        assimilated = pos == 0 and prefix.endswith("ل") and letter in "تثدذرزسشصضطظلن"
+        if not assimilated:
+            if ("ّ" in left) != ("ّ" in right):
+                return -1
+            matches += int("ّ" in left)
+        if pos == len(target) - 1:
+            continue
+        lv, rv = left.intersection("َُِْ"), right.intersection("َُِْ")
+        if lv and rv:
+            if lv != rv:
+                return -1
+            matches += 1
+    return matches
+
+
+def vocalization_conflict(surface: str, headword: str) -> bool:
+    return vowel_agreement(surface, headword) < 0
 
 
 def analyse_occurrences(text: str, known_forms: set[str] | None = None,
-                        stem_hints: list[str] | None = None) -> tuple[list[dict], list[str]]:
+                        stem_hints: list[str] | None = None, *, morphology=None) -> tuple[list[dict], list[str]]:
     occurrences = []
     boundaries = [-1] + [index for index,char in enumerate(text) if char in _BOUNDARIES] + [len(text)]
     contexts = {}
@@ -159,7 +180,10 @@ def analyse_occurrences(text: str, known_forms: set[str] | None = None,
             context = contexts[clause_id]
         else:
             context = text[max(left,start-280):min(right,end+280)].strip()
-        analyses = search_hypotheses(surface, known_forms)
+        if morphology is None:
+            analyses, readings = search_hypotheses(surface, known_forms), None
+        else:
+            analyses, readings = morphology.analyse(surface, known_forms)
         trusted = next((row for row in analyses[1:]
                         if row["confidence"] == "trusted"), analyses[0])
         occurrences.append({
@@ -167,6 +191,7 @@ def analyse_occurrences(text: str, known_forms: set[str] | None = None,
             "normalized": normalize_form(surface), "start": start, "end": end,
             "clause_id": clause_id, "context": context, "origin": "surface",
             "has_source_span": True, "analyses": analyses,
+            **({"morphology": readings} if readings is not None else {}),
             "frequency_form": trusted["form"],
             "frequency_confidence": trusted["confidence"],
         })

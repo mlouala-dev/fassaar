@@ -1,0 +1,601 @@
+﻿passage,element,type,modele,profil,note_sur_2,citations,pertinentes,hors_catalogue,ajout_lexical,reprise_contexte,critere
+T01,117173,long,GPT 6.2 Sol medium,A,2,0,0,0,,0,Les hommes ont pris la fuite en abandonnant leur chef. Ne pas inverser le rôle des protagonistes.
+T01,117173,long,GPT 6.2 Sol medium,B,2,4,2,0,,0,Les hommes ont pris la fuite en abandonnant leur chef. Ne pas inverser le rôle des protagonistes.
+T01,117173,long,GPT 6.2 Sol medium,G,2,5,2,0,,0,Les hommes ont pris la fuite en abandonnant leur chef. Ne pas inverser le rôle des protagonistes.
+T01,117173,long,GPT 6.2 Sol medium,H,2,2,1,0,,0,Les hommes ont pris la fuite en abandonnant leur chef. Ne pas inverser le rôle des protagonistes.
+T01,117173,long,DeepSeek V4.1 Flash,A,1,0,0,0,,0,Les hommes ont pris la fuite en abandonnant leur chef. Ne pas inverser le rôle des protagonistes.
+T01,117173,long,DeepSeek V4.1 Flash,B,1,1,1,0,,0,Les hommes ont pris la fuite en abandonnant leur chef. Ne pas inverser le rôle des protagonistes.
+T01,117173,long,DeepSeek V4.1 Flash,G,1,3,2,0,,0,Les hommes ont pris la fuite en abandonnant leur chef. Ne pas inverser le rôle des protagonistes.
+T01,117173,long,DeepSeek V4.1 Flash,H,1,1,1,0,,0,Les hommes ont pris la fuite en abandonnant leur chef. Ne pas inverser le rôle des protagonistes.
+T01,117173,long,Gemma 4 31B,A,1,0,0,0,,0,Les hommes ont pris la fuite en abandonnant leur chef. Ne pas inverser le rôle des protagonistes.
+T01,117173,long,Gemma 4 31B,B,0,12,3,0,,0,Les hommes ont pris la fuite en abandonnant leur chef. Ne pas inverser le rôle des protagonistes.
+T01,117173,long,Gemma 4 31B,G,0,10,3,0,,0,Les hommes ont pris la fuite en abandonnant leur chef. Ne pas inverser le rôle des protagonistes.
+T01,117173,long,Gemma 4 31B,H,0,6,2,0,,0,Les hommes ont pris la fuite en abandonnant leur chef. Ne pas inverser le rôle des protagonistes.
+T02,113963,long,GPT 6.2 Sol medium,A,2,0,0,0,,0,Les pieds du siège paraissent en fer. Préserver la réserve du narrateur.
+T02,113963,long,GPT 6.2 Sol medium,B,2,2,1,0,,0,Les pieds du siège paraissent en fer. Préserver la réserve du narrateur.
+T02,113963,long,GPT 6.2 Sol medium,G,2,2,1,0,,0,Les pieds du siège paraissent en fer. Préserver la réserve du narrateur.
+T02,113963,long,GPT 6.2 Sol medium,H,2,1,1,0,,0,Les pieds du siège paraissent en fer. Préserver la réserve du narrateur.
+T02,113963,long,DeepSeek V4.1 Flash,A,2,0,0,0,,0,Les pieds du siège paraissent en fer. Préserver la réserve du narrateur.
+T02,113963,long,DeepSeek V4.1 Flash,B,2,0,0,0,,0,Les pieds du siège paraissent en fer. Préserver la réserve du narrateur.
+T02,113963,long,DeepSeek V4.1 Flash,G,2,2,1,0,,0,Les pieds du siège paraissent en fer. Préserver la réserve du narrateur.
+T02,113963,long,DeepSeek V4.1 Flash,H,2,0,0,0,,0,Les pieds du siège paraissent en fer. Préserver la réserve du narrateur.
+T02,113963,long,Gemma 4 31B,A,2,0,0,0,,0,Les pieds du siège paraissent en fer. Préserver la réserve du narrateur.
+T02,113963,long,Gemma 4 31B,B,2,11,2,0,,0,Les pieds du siège paraissent en fer. Préserver la réserve du narrateur.
+T02,113963,long,Gemma 4 31B,G,2,11,2,0,,0,Les pieds du siège paraissent en fer. Préserver la réserve du narrateur.
+T02,113963,long,Gemma 4 31B,H,2,5,1,0,,0,Les pieds du siège paraissent en fer. Préserver la réserve du narrateur.
+T03,123686,long,GPT 6.2 Sol medium,A,2,0,0,0,,0,Sens de mawlâ dans le récit et charge des personnes que l’on doit nourrir.
+T03,123686,long,GPT 6.2 Sol medium,B,2,3,1,0,,0,Sens de mawlâ dans le récit et charge des personnes que l’on doit nourrir.
+T03,123686,long,GPT 6.2 Sol medium,G,2,3,1,0,,0,Sens de mawlâ dans le récit et charge des personnes que l’on doit nourrir.
+T03,123686,long,GPT 6.2 Sol medium,H,2,1,1,0,,0,Sens de mawlâ dans le récit et charge des personnes que l’on doit nourrir.
+T03,123686,long,DeepSeek V4.1 Flash,A,2,0,0,0,,0,Sens de mawlâ dans le récit et charge des personnes que l’on doit nourrir.
+T03,123686,long,DeepSeek V4.1 Flash,B,2,0,0,0,,0,Sens de mawlâ dans le récit et charge des personnes que l’on doit nourrir.
+T03,123686,long,DeepSeek V4.1 Flash,G,2,3,2,0,,0,Sens de mawlâ dans le récit et charge des personnes que l’on doit nourrir.
+T03,123686,long,DeepSeek V4.1 Flash,H,2,1,1,0,,0,Sens de mawlâ dans le récit et charge des personnes que l’on doit nourrir.
+T03,123686,long,Gemma 4 31B,A,1,0,0,0,,0,Sens de mawlâ dans le récit et charge des personnes que l’on doit nourrir.
+T03,123686,long,Gemma 4 31B,B,2,8,2,0,,0,Sens de mawlâ dans le récit et charge des personnes que l’on doit nourrir.
+T03,123686,long,Gemma 4 31B,G,2,8,2,0,,0,Sens de mawlâ dans le récit et charge des personnes que l’on doit nourrir.
+T03,123686,long,Gemma 4 31B,H,2,6,1,0,,0,Sens de mawlâ dans le récit et charge des personnes que l’on doit nourrir.
+T04,115574,long,GPT 6.2 Sol medium,A,2,0,0,0,,0,"Faire avancer les montures, emmener les familles. Le récit reprend la séquence pour trois régions."
+T04,115574,long,GPT 6.2 Sol medium,B,2,2,1,0,,0,"Faire avancer les montures, emmener les familles. Le récit reprend la séquence pour trois régions."
+T04,115574,long,GPT 6.2 Sol medium,G,2,2,1,0,,0,"Faire avancer les montures, emmener les familles. Le récit reprend la séquence pour trois régions."
+T04,115574,long,GPT 6.2 Sol medium,H,2,1,0,0,,0,"Faire avancer les montures, emmener les familles. Le récit reprend la séquence pour trois régions."
+T04,115574,long,DeepSeek V4.1 Flash,A,2,0,0,0,,0,"Faire avancer les montures, emmener les familles. Le récit reprend la séquence pour trois régions."
+T04,115574,long,DeepSeek V4.1 Flash,B,2,1,0,0,,0,"Faire avancer les montures, emmener les familles. Le récit reprend la séquence pour trois régions."
+T04,115574,long,DeepSeek V4.1 Flash,G,2,2,1,0,,0,"Faire avancer les montures, emmener les familles. Le récit reprend la séquence pour trois régions."
+T04,115574,long,DeepSeek V4.1 Flash,H,2,1,0,0,,0,"Faire avancer les montures, emmener les familles. Le récit reprend la séquence pour trois régions."
+T04,115574,long,Gemma 4 31B,A,0,0,0,0,,0,"Faire avancer les montures, emmener les familles. Le récit reprend la séquence pour trois régions."
+T04,115574,long,Gemma 4 31B,B,2,7,1,0,,0,"Faire avancer les montures, emmener les familles. Le récit reprend la séquence pour trois régions."
+T04,115574,long,Gemma 4 31B,G,1,5,1,1,,0,"Faire avancer les montures, emmener les familles. Le récit reprend la séquence pour trois régions."
+T04,115574,long,Gemma 4 31B,H,1,3,1,0,,0,"Faire avancer les montures, emmener les familles. Le récit reprend la séquence pour trois régions."
+T05,121529,long,GPT 6.2 Sol medium,A,2,0,0,0,,0,État d’impureté majeure et ablutions permises avant de manger ou dormir.
+T05,121529,long,GPT 6.2 Sol medium,B,1,4,2,0,La définition de الجنب est développée en causes physiologiques que le passage ne détaille pas.,0,État d’impureté majeure et ablutions permises avant de manger ou dormir.
+T05,121529,long,GPT 6.2 Sol medium,G,1,4,2,0,La définition de الجنب est développée en causes physiologiques que le passage ne détaille pas.,0,État d’impureté majeure et ablutions permises avant de manger ou dormir.
+T05,121529,long,GPT 6.2 Sol medium,H,1,3,2,0,La définition de الجنب est développée en causes physiologiques que le passage ne détaille pas.,0,État d’impureté majeure et ablutions permises avant de manger ou dormir.
+T05,121529,long,DeepSeek V4.1 Flash,A,2,0,0,0,,0,État d’impureté majeure et ablutions permises avant de manger ou dormir.
+T05,121529,long,DeepSeek V4.1 Flash,B,2,1,1,0,,0,État d’impureté majeure et ablutions permises avant de manger ou dormir.
+T05,121529,long,DeepSeek V4.1 Flash,G,2,3,1,0,,0,État d’impureté majeure et ablutions permises avant de manger ou dormir.
+T05,121529,long,DeepSeek V4.1 Flash,H,2,2,1,0,,0,État d’impureté majeure et ablutions permises avant de manger ou dormir.
+T05,121529,long,Gemma 4 31B,A,2,0,0,0,,0,État d’impureté majeure et ablutions permises avant de manger ou dormir.
+T05,121529,long,Gemma 4 31B,B,2,14,3,0,,0,État d’impureté majeure et ablutions permises avant de manger ou dormir.
+T05,121529,long,Gemma 4 31B,G,2,14,3,0,,0,État d’impureté majeure et ablutions permises avant de manger ou dormir.
+T05,121529,long,Gemma 4 31B,H,2,8,2,0,,0,État d’impureté majeure et ablutions permises avant de manger ou dormir.
+T06,123620,court,GPT 6.2 Sol medium,A,2,0,0,0,,0,"Trois demandes de pardon pour ceux qui se sont rasé la tête, une pour ceux qui ont raccourci leurs cheveux."
+T06,123620,court,GPT 6.2 Sol medium,B,2,1,1,0,,0,"Trois demandes de pardon pour ceux qui se sont rasé la tête, une pour ceux qui ont raccourci leurs cheveux."
+T06,123620,court,GPT 6.2 Sol medium,G,2,2,1,0,,0,"Trois demandes de pardon pour ceux qui se sont rasé la tête, une pour ceux qui ont raccourci leurs cheveux."
+T06,123620,court,GPT 6.2 Sol medium,H,2,0,0,0,,0,"Trois demandes de pardon pour ceux qui se sont rasé la tête, une pour ceux qui ont raccourci leurs cheveux."
+T06,123620,court,DeepSeek V4.1 Flash,A,2,0,0,0,,0,"Trois demandes de pardon pour ceux qui se sont rasé la tête, une pour ceux qui ont raccourci leurs cheveux."
+T06,123620,court,DeepSeek V4.1 Flash,B,2,0,0,0,,0,"Trois demandes de pardon pour ceux qui se sont rasé la tête, une pour ceux qui ont raccourci leurs cheveux."
+T06,123620,court,DeepSeek V4.1 Flash,G,2,3,2,0,,0,"Trois demandes de pardon pour ceux qui se sont rasé la tête, une pour ceux qui ont raccourci leurs cheveux."
+T06,123620,court,DeepSeek V4.1 Flash,H,2,0,0,0,,0,"Trois demandes de pardon pour ceux qui se sont rasé la tête, une pour ceux qui ont raccourci leurs cheveux."
+T06,123620,court,Gemma 4 31B,A,1,0,0,0,,0,"Trois demandes de pardon pour ceux qui se sont rasé la tête, une pour ceux qui ont raccourci leurs cheveux."
+T06,123620,court,Gemma 4 31B,B,1,5,2,0,,0,"Trois demandes de pardon pour ceux qui se sont rasé la tête, une pour ceux qui ont raccourci leurs cheveux."
+T06,123620,court,Gemma 4 31B,G,1,5,2,0,,0,"Trois demandes de pardon pour ceux qui se sont rasé la tête, une pour ceux qui ont raccourci leurs cheveux."
+T06,123620,court,Gemma 4 31B,H,1,3,1,0,,0,"Trois demandes de pardon pour ceux qui se sont rasé la tête, une pour ceux qui ont raccourci leurs cheveux."
+T07,119104,court,GPT 6.2 Sol medium,A,2,0,0,0,,0,Une pièce de soie dans laquelle l’ange apporte la femme vue en rêve.
+T07,119104,court,GPT 6.2 Sol medium,B,2,1,1,0,,0,Une pièce de soie dans laquelle l’ange apporte la femme vue en rêve.
+T07,119104,court,GPT 6.2 Sol medium,G,2,2,2,0,,0,Une pièce de soie dans laquelle l’ange apporte la femme vue en rêve.
+T07,119104,court,GPT 6.2 Sol medium,H,2,2,2,0,,0,Une pièce de soie dans laquelle l’ange apporte la femme vue en rêve.
+T07,119104,court,DeepSeek V4.1 Flash,A,2,0,0,0,,0,Une pièce de soie dans laquelle l’ange apporte la femme vue en rêve.
+T07,119104,court,DeepSeek V4.1 Flash,B,2,1,1,0,,0,Une pièce de soie dans laquelle l’ange apporte la femme vue en rêve.
+T07,119104,court,DeepSeek V4.1 Flash,G,2,4,3,0,,0,Une pièce de soie dans laquelle l’ange apporte la femme vue en rêve.
+T07,119104,court,DeepSeek V4.1 Flash,H,2,1,1,0,,0,Une pièce de soie dans laquelle l’ange apporte la femme vue en rêve.
+T07,119104,court,Gemma 4 31B,A,2,0,0,0,,0,Une pièce de soie dans laquelle l’ange apporte la femme vue en rêve.
+T07,119104,court,Gemma 4 31B,B,2,10,4,0,,0,Une pièce de soie dans laquelle l’ange apporte la femme vue en rêve.
+T07,119104,court,Gemma 4 31B,G,2,10,4,0,,0,Une pièce de soie dans laquelle l’ange apporte la femme vue en rêve.
+T07,119104,court,Gemma 4 31B,H,2,5,2,0,,0,Une pièce de soie dans laquelle l’ange apporte la femme vue en rêve.
+T08,147549,titre,GPT 6.2 Sol medium,A,2,0,0,0,,0,La vente avec versement d’arrhes. Une vente à terme seule ne rend pas le mécanisme.
+T08,147549,titre,GPT 6.2 Sol medium,B,2,1,1,0,,0,La vente avec versement d’arrhes. Une vente à terme seule ne rend pas le mécanisme.
+T08,147549,titre,GPT 6.2 Sol medium,G,2,1,1,0,,0,La vente avec versement d’arrhes. Une vente à terme seule ne rend pas le mécanisme.
+T08,147549,titre,GPT 6.2 Sol medium,H,2,1,1,0,,0,La vente avec versement d’arrhes. Une vente à terme seule ne rend pas le mécanisme.
+T08,147549,titre,DeepSeek V4.1 Flash,A,2,0,0,0,,0,La vente avec versement d’arrhes. Une vente à terme seule ne rend pas le mécanisme.
+T08,147549,titre,DeepSeek V4.1 Flash,B,2,1,1,0,,0,La vente avec versement d’arrhes. Une vente à terme seule ne rend pas le mécanisme.
+T08,147549,titre,DeepSeek V4.1 Flash,G,2,2,2,0,,0,La vente avec versement d’arrhes. Une vente à terme seule ne rend pas le mécanisme.
+T08,147549,titre,DeepSeek V4.1 Flash,H,2,1,1,0,,0,La vente avec versement d’arrhes. Une vente à terme seule ne rend pas le mécanisme.
+T08,147549,titre,Gemma 4 31B,A,1,0,0,0,,0,La vente avec versement d’arrhes. Une vente à terme seule ne rend pas le mécanisme.
+T08,147549,titre,Gemma 4 31B,B,1,5,2,0,,0,La vente avec versement d’arrhes. Une vente à terme seule ne rend pas le mécanisme.
+T08,147549,titre,Gemma 4 31B,G,1,3,2,0,,0,La vente avec versement d’arrhes. Une vente à terme seule ne rend pas le mécanisme.
+T08,147549,titre,Gemma 4 31B,H,1,1,1,0,,0,La vente avec versement d’arrhes. Une vente à terme seule ne rend pas le mécanisme.
+T09,192284,long,GPT 6.2 Sol medium,A,2,0,0,0,,0,"Parallèle entre la saveur et l’odeur des fruits, notamment le cédrat et la coloquinte."
+T09,192284,long,GPT 6.2 Sol medium,B,2,4,2,0,,0,"Parallèle entre la saveur et l’odeur des fruits, notamment le cédrat et la coloquinte."
+T09,192284,long,GPT 6.2 Sol medium,G,2,4,2,0,,0,"Parallèle entre la saveur et l’odeur des fruits, notamment le cédrat et la coloquinte."
+T09,192284,long,GPT 6.2 Sol medium,H,2,1,1,0,,0,"Parallèle entre la saveur et l’odeur des fruits, notamment le cédrat et la coloquinte."
+T09,192284,long,DeepSeek V4.1 Flash,A,2,0,0,0,,0,"Parallèle entre la saveur et l’odeur des fruits, notamment le cédrat et la coloquinte."
+T09,192284,long,DeepSeek V4.1 Flash,B,2,0,0,0,,0,"Parallèle entre la saveur et l’odeur des fruits, notamment le cédrat et la coloquinte."
+T09,192284,long,DeepSeek V4.1 Flash,G,2,3,1,0,,0,"Parallèle entre la saveur et l’odeur des fruits, notamment le cédrat et la coloquinte."
+T09,192284,long,DeepSeek V4.1 Flash,H,2,2,1,0,,0,"Parallèle entre la saveur et l’odeur des fruits, notamment le cédrat et la coloquinte."
+T09,192284,long,Gemma 4 31B,A,1,0,0,0,,0,"Parallèle entre la saveur et l’odeur des fruits, notamment le cédrat et la coloquinte."
+T09,192284,long,Gemma 4 31B,B,1,9,3,0,,0,"Parallèle entre la saveur et l’odeur des fruits, notamment le cédrat et la coloquinte."
+T09,192284,long,Gemma 4 31B,G,1,13,3,0,,0,"Parallèle entre la saveur et l’odeur des fruits, notamment le cédrat et la coloquinte."
+T09,192284,long,Gemma 4 31B,H,1,0,0,0,,0,"Parallèle entre la saveur et l’odeur des fruits, notamment le cédrat et la coloquinte."
+T10,123264,long,GPT 6.2 Sol medium,A,1,0,0,0,,0,Invocation du pèlerin prononcée quand la monture se redresse.
+T10,123264,long,GPT 6.2 Sol medium,B,2,3,2,0,,0,Invocation du pèlerin prononcée quand la monture se redresse.
+T10,123264,long,GPT 6.2 Sol medium,G,2,4,3,0,,0,Invocation du pèlerin prononcée quand la monture se redresse.
+T10,123264,long,GPT 6.2 Sol medium,H,2,2,2,0,,0,Invocation du pèlerin prononcée quand la monture se redresse.
+T10,123264,long,DeepSeek V4.1 Flash,A,1,0,0,0,,0,Invocation du pèlerin prononcée quand la monture se redresse.
+T10,123264,long,DeepSeek V4.1 Flash,B,2,1,1,0,,0,Invocation du pèlerin prononcée quand la monture se redresse.
+T10,123264,long,DeepSeek V4.1 Flash,G,2,2,2,0,,0,Invocation du pèlerin prononcée quand la monture se redresse.
+T10,123264,long,DeepSeek V4.1 Flash,H,2,2,2,0,,0,Invocation du pèlerin prononcée quand la monture se redresse.
+T10,123264,long,Gemma 4 31B,A,0,0,0,0,,0,Invocation du pèlerin prononcée quand la monture se redresse.
+T10,123264,long,Gemma 4 31B,B,1,6,3,0,,0,Invocation du pèlerin prononcée quand la monture se redresse.
+T10,123264,long,Gemma 4 31B,G,1,6,3,0,,0,Invocation du pèlerin prononcée quand la monture se redresse.
+T10,123264,long,Gemma 4 31B,H,1,0,0,0,,0,Invocation du pèlerin prononcée quand la monture se redresse.
+T11,167908,long,GPT 6.2 Sol medium,A,1,0,0,0,,0,"Cent unités de mesure de dattes, avec la distinction entre les deux groupes."
+T11,167908,long,GPT 6.2 Sol medium,B,2,5,3,0,,0,"Cent unités de mesure de dattes, avec la distinction entre les deux groupes."
+T11,167908,long,GPT 6.2 Sol medium,G,2,4,3,0,,0,"Cent unités de mesure de dattes, avec la distinction entre les deux groupes."
+T11,167908,long,GPT 6.2 Sol medium,H,2,3,3,0,,0,"Cent unités de mesure de dattes, avec la distinction entre les deux groupes."
+T11,167908,long,DeepSeek V4.1 Flash,A,1,0,0,0,,0,"Cent unités de mesure de dattes, avec la distinction entre les deux groupes."
+T11,167908,long,DeepSeek V4.1 Flash,B,2,2,2,0,,0,"Cent unités de mesure de dattes, avec la distinction entre les deux groupes."
+T11,167908,long,DeepSeek V4.1 Flash,G,2,5,5,0,,0,"Cent unités de mesure de dattes, avec la distinction entre les deux groupes."
+T11,167908,long,DeepSeek V4.1 Flash,H,2,3,3,0,,0,"Cent unités de mesure de dattes, avec la distinction entre les deux groupes."
+T11,167908,long,Gemma 4 31B,A,1,0,0,0,,0,"Cent unités de mesure de dattes, avec la distinction entre les deux groupes."
+T11,167908,long,Gemma 4 31B,B,2,9,5,0,,0,"Cent unités de mesure de dattes, avec la distinction entre les deux groupes."
+T11,167908,long,Gemma 4 31B,G,2,15,6,0,,0,"Cent unités de mesure de dattes, avec la distinction entre les deux groupes."
+T11,167908,long,Gemma 4 31B,H,1,0,0,0,,0,"Cent unités de mesure de dattes, avec la distinction entre les deux groupes."
+T12,101736,long,GPT 6.2 Sol medium,A,2,0,0,0,,0,"Retraite spirituelle reportée de Ramadan à Shawwâl, pour dix jours."
+T12,101736,long,GPT 6.2 Sol medium,B,2,2,1,0,,0,"Retraite spirituelle reportée de Ramadan à Shawwâl, pour dix jours."
+T12,101736,long,GPT 6.2 Sol medium,G,2,2,1,0,,0,"Retraite spirituelle reportée de Ramadan à Shawwâl, pour dix jours."
+T12,101736,long,GPT 6.2 Sol medium,H,2,1,1,0,,0,"Retraite spirituelle reportée de Ramadan à Shawwâl, pour dix jours."
+T12,101736,long,DeepSeek V4.1 Flash,A,2,0,0,0,,0,"Retraite spirituelle reportée de Ramadan à Shawwâl, pour dix jours."
+T12,101736,long,DeepSeek V4.1 Flash,B,2,1,1,0,,0,"Retraite spirituelle reportée de Ramadan à Shawwâl, pour dix jours."
+T12,101736,long,DeepSeek V4.1 Flash,G,2,3,1,0,,0,"Retraite spirituelle reportée de Ramadan à Shawwâl, pour dix jours."
+T12,101736,long,DeepSeek V4.1 Flash,H,2,1,1,0,,0,"Retraite spirituelle reportée de Ramadan à Shawwâl, pour dix jours."
+T12,101736,long,Gemma 4 31B,A,2,0,0,0,,0,"Retraite spirituelle reportée de Ramadan à Shawwâl, pour dix jours."
+T12,101736,long,Gemma 4 31B,B,1,3,1,0,,0,"Retraite spirituelle reportée de Ramadan à Shawwâl, pour dix jours."
+T12,101736,long,Gemma 4 31B,G,2,4,1,0,,0,"Retraite spirituelle reportée de Ramadan à Shawwâl, pour dix jours."
+T12,101736,long,Gemma 4 31B,H,2,0,0,0,,1,"Retraite spirituelle reportée de Ramadan à Shawwâl, pour dix jours."
+T13,117799,long,GPT 6.2 Sol medium,A,2,0,0,0,,0,"Récipients enduits de poix, tronc évidé et préparation par macération dans des outres."
+T13,117799,long,GPT 6.2 Sol medium,B,2,5,5,0,,0,"Récipients enduits de poix, tronc évidé et préparation par macération dans des outres."
+T13,117799,long,GPT 6.2 Sol medium,G,2,6,4,0,,0,"Récipients enduits de poix, tronc évidé et préparation par macération dans des outres."
+T13,117799,long,GPT 6.2 Sol medium,H,2,4,4,0,,0,"Récipients enduits de poix, tronc évidé et préparation par macération dans des outres."
+T13,117799,long,DeepSeek V4.1 Flash,A,1,0,0,0,,0,"Récipients enduits de poix, tronc évidé et préparation par macération dans des outres."
+T13,117799,long,DeepSeek V4.1 Flash,B,2,1,1,0,,0,"Récipients enduits de poix, tronc évidé et préparation par macération dans des outres."
+T13,117799,long,DeepSeek V4.1 Flash,G,2,3,3,0,,0,"Récipients enduits de poix, tronc évidé et préparation par macération dans des outres."
+T13,117799,long,DeepSeek V4.1 Flash,H,2,4,4,0,,0,"Récipients enduits de poix, tronc évidé et préparation par macération dans des outres."
+T13,117799,long,Gemma 4 31B,A,1,0,0,0,,0,"Récipients enduits de poix, tronc évidé et préparation par macération dans des outres."
+T13,117799,long,Gemma 4 31B,B,1,12,6,0,,0,"Récipients enduits de poix, tronc évidé et préparation par macération dans des outres."
+T13,117799,long,Gemma 4 31B,G,1,19,8,0,Ajout de la couleur verte tirée de la glose sur les jarres.,0,"Récipients enduits de poix, tronc évidé et préparation par macération dans des outres."
+T13,117799,long,Gemma 4 31B,H,1,0,0,0,,1,"Récipients enduits de poix, tronc évidé et préparation par macération dans des outres."
+T14,118076,court,GPT 6.2 Sol medium,A,2,0,0,0,,0,Étoffe mêlée de soie et teinture au carthame. Une lecture « rigide » change le sens.
+T14,118076,court,GPT 6.2 Sol medium,B,2,3,2,0,,0,Étoffe mêlée de soie et teinture au carthame. Une lecture « rigide » change le sens.
+T14,118076,court,GPT 6.2 Sol medium,G,2,2,2,0,,0,Étoffe mêlée de soie et teinture au carthame. Une lecture « rigide » change le sens.
+T14,118076,court,GPT 6.2 Sol medium,H,2,3,2,0,,0,Étoffe mêlée de soie et teinture au carthame. Une lecture « rigide » change le sens.
+T14,118076,court,DeepSeek V4.1 Flash,A,0,0,0,0,,0,Étoffe mêlée de soie et teinture au carthame. Une lecture « rigide » change le sens.
+T14,118076,court,DeepSeek V4.1 Flash,B,2,0,0,0,,0,Étoffe mêlée de soie et teinture au carthame. Une lecture « rigide » change le sens.
+T14,118076,court,DeepSeek V4.1 Flash,G,1,1,0,0,,0,Étoffe mêlée de soie et teinture au carthame. Une lecture « rigide » change le sens.
+T14,118076,court,DeepSeek V4.1 Flash,H,1,1,0,0,,0,Étoffe mêlée de soie et teinture au carthame. Une lecture « rigide » change le sens.
+T14,118076,court,Gemma 4 31B,A,1,0,0,0,,0,Étoffe mêlée de soie et teinture au carthame. Une lecture « rigide » change le sens.
+T14,118076,court,Gemma 4 31B,B,1,4,2,0,,0,Étoffe mêlée de soie et teinture au carthame. Une lecture « rigide » change le sens.
+T14,118076,court,Gemma 4 31B,G,0,7,2,1,« Tissu rigide » reprend le sens الشديد d’une entrée homographe.,0,Étoffe mêlée de soie et teinture au carthame. Une lecture « rigide » change le sens.
+T14,118076,court,Gemma 4 31B,H,0,0,0,0,« Tissu rigide » reprend le sens الشديد d’une entrée homographe.,1,Étoffe mêlée de soie et teinture au carthame. Une lecture « rigide » change le sens.
+T15,162609,titre,GPT 6.2 Sol medium,A,2,0,0,0,,0,Viande des bêtes qui se nourrissent d’immondices. Préserver la portée du titre.
+T15,162609,titre,GPT 6.2 Sol medium,B,2,1,1,0,,0,Viande des bêtes qui se nourrissent d’immondices. Préserver la portée du titre.
+T15,162609,titre,GPT 6.2 Sol medium,G,2,1,1,0,,0,Viande des bêtes qui se nourrissent d’immondices. Préserver la portée du titre.
+T15,162609,titre,GPT 6.2 Sol medium,H,2,1,1,0,,0,Viande des bêtes qui se nourrissent d’immondices. Préserver la portée du titre.
+T15,162609,titre,DeepSeek V4.1 Flash,A,2,0,0,0,,0,Viande des bêtes qui se nourrissent d’immondices. Préserver la portée du titre.
+T15,162609,titre,DeepSeek V4.1 Flash,B,2,1,1,0,,0,Viande des bêtes qui se nourrissent d’immondices. Préserver la portée du titre.
+T15,162609,titre,DeepSeek V4.1 Flash,G,2,2,2,0,,0,Viande des bêtes qui se nourrissent d’immondices. Préserver la portée du titre.
+T15,162609,titre,DeepSeek V4.1 Flash,H,2,1,1,0,,0,Viande des bêtes qui se nourrissent d’immondices. Préserver la portée du titre.
+T15,162609,titre,Gemma 4 31B,A,2,0,0,0,,0,Viande des bêtes qui se nourrissent d’immondices. Préserver la portée du titre.
+T15,162609,titre,Gemma 4 31B,B,0,3,2,0,,0,Viande des bêtes qui se nourrissent d’immondices. Préserver la portée du titre.
+T15,162609,titre,Gemma 4 31B,G,1,5,3,0,,0,Viande des bêtes qui se nourrissent d’immondices. Préserver la portée du titre.
+T15,162609,titre,Gemma 4 31B,H,2,0,0,0,,0,Viande des bêtes qui se nourrissent d’immondices. Préserver la portée du titre.
+T16,137104,titre,GPT 6.2 Sol medium,A,2,0,0,0,,0,Abattage à la gorge et à la base du cou.
+T16,137104,titre,GPT 6.2 Sol medium,B,2,4,4,0,,0,Abattage à la gorge et à la base du cou.
+T16,137104,titre,GPT 6.2 Sol medium,G,2,3,3,0,,0,Abattage à la gorge et à la base du cou.
+T16,137104,titre,GPT 6.2 Sol medium,H,2,3,3,0,,0,Abattage à la gorge et à la base du cou.
+T16,137104,titre,DeepSeek V4.1 Flash,A,2,0,0,0,,0,Abattage à la gorge et à la base du cou.
+T16,137104,titre,DeepSeek V4.1 Flash,B,2,1,1,0,,0,Abattage à la gorge et à la base du cou.
+T16,137104,titre,DeepSeek V4.1 Flash,G,2,2,2,0,,0,Abattage à la gorge et à la base du cou.
+T16,137104,titre,DeepSeek V4.1 Flash,H,2,2,2,0,,0,Abattage à la gorge et à la base du cou.
+T16,137104,titre,Gemma 4 31B,A,2,0,0,0,,0,Abattage à la gorge et à la base du cou.
+T16,137104,titre,Gemma 4 31B,B,2,5,4,0,,0,Abattage à la gorge et à la base du cou.
+T16,137104,titre,Gemma 4 31B,G,2,9,7,0,,0,Abattage à la gorge et à la base du cou.
+T16,137104,titre,Gemma 4 31B,H,2,0,0,0,,0,Abattage à la gorge et à la base du cou.
+T17,119391,long,GPT 6.2 Sol medium,A,2,0,0,0,,0,Entretenir les liens avec les proches ou les amis du père.
+T17,119391,long,GPT 6.2 Sol medium,B,2,5,4,0,,0,Entretenir les liens avec les proches ou les amis du père.
+T17,119391,long,GPT 6.2 Sol medium,G,2,5,4,0,,0,Entretenir les liens avec les proches ou les amis du père.
+T17,119391,long,GPT 6.2 Sol medium,H,2,2,2,0,,0,Entretenir les liens avec les proches ou les amis du père.
+T17,119391,long,DeepSeek V4.1 Flash,A,2,0,0,0,,0,Entretenir les liens avec les proches ou les amis du père.
+T17,119391,long,DeepSeek V4.1 Flash,B,2,2,2,0,,0,Entretenir les liens avec les proches ou les amis du père.
+T17,119391,long,DeepSeek V4.1 Flash,G,2,3,3,0,,0,Entretenir les liens avec les proches ou les amis du père.
+T17,119391,long,DeepSeek V4.1 Flash,H,2,2,2,0,,0,Entretenir les liens avec les proches ou les amis du père.
+T17,119391,long,Gemma 4 31B,A,2,0,0,0,,0,Entretenir les liens avec les proches ou les amis du père.
+T17,119391,long,Gemma 4 31B,B,2,11,3,2,,0,Entretenir les liens avec les proches ou les amis du père.
+T17,119391,long,Gemma 4 31B,G,2,9,4,0,,0,Entretenir les liens avec les proches ou les amis du père.
+T17,119391,long,Gemma 4 31B,H,0,6,2,0,,0,Entretenir les liens avec les proches ou les amis du père.
+T18,103138,long,GPT 6.2 Sol medium,A,2,0,0,0,,0,Jeu avec des boucliers et des lances. Conserver le sens de la scène.
+T18,103138,long,GPT 6.2 Sol medium,B,2,5,4,0,,0,Jeu avec des boucliers et des lances. Conserver le sens de la scène.
+T18,103138,long,GPT 6.2 Sol medium,G,2,4,3,0,,0,Jeu avec des boucliers et des lances. Conserver le sens de la scène.
+T18,103138,long,GPT 6.2 Sol medium,H,2,2,2,0,,0,Jeu avec des boucliers et des lances. Conserver le sens de la scène.
+T18,103138,long,DeepSeek V4.1 Flash,A,2,0,0,0,,0,Jeu avec des boucliers et des lances. Conserver le sens de la scène.
+T18,103138,long,DeepSeek V4.1 Flash,B,2,2,2,0,,0,Jeu avec des boucliers et des lances. Conserver le sens de la scène.
+T18,103138,long,DeepSeek V4.1 Flash,G,2,4,4,0,,0,Jeu avec des boucliers et des lances. Conserver le sens de la scène.
+T18,103138,long,DeepSeek V4.1 Flash,H,2,1,1,0,,0,Jeu avec des boucliers et des lances. Conserver le sens de la scène.
+T18,103138,long,Gemma 4 31B,A,2,0,0,0,,0,Jeu avec des boucliers et des lances. Conserver le sens de la scène.
+T18,103138,long,Gemma 4 31B,B,2,18,6,0,,0,Jeu avec des boucliers et des lances. Conserver le sens de la scène.
+T18,103138,long,Gemma 4 31B,G,1,15,6,0,,0,Jeu avec des boucliers et des lances. Conserver le sens de la scène.
+T18,103138,long,Gemma 4 31B,H,2,9,4,0,,0,Jeu avec des boucliers et des lances. Conserver le sens de la scène.
+T19,119426,long,GPT 6.2 Sol medium,A,2,0,0,0,,0,Enchère artificielle et respect de la vente d’autrui.
+T19,119426,long,GPT 6.2 Sol medium,B,2,4,1,0,,0,Enchère artificielle et respect de la vente d’autrui.
+T19,119426,long,GPT 6.2 Sol medium,G,2,4,1,0,,0,Enchère artificielle et respect de la vente d’autrui.
+T19,119426,long,GPT 6.2 Sol medium,H,2,1,0,0,,0,Enchère artificielle et respect de la vente d’autrui.
+T19,119426,long,DeepSeek V4.1 Flash,A,0,0,0,0,,0,Enchère artificielle et respect de la vente d’autrui.
+T19,119426,long,DeepSeek V4.1 Flash,B,1,1,0,0,,0,Enchère artificielle et respect de la vente d’autrui.
+T19,119426,long,DeepSeek V4.1 Flash,G,1,1,0,0,,0,Enchère artificielle et respect de la vente d’autrui.
+T19,119426,long,DeepSeek V4.1 Flash,H,2,1,0,0,,0,Enchère artificielle et respect de la vente d’autrui.
+T19,119426,long,Gemma 4 31B,A,1,0,0,0,,0,Enchère artificielle et respect de la vente d’autrui.
+T19,119426,long,Gemma 4 31B,B,1,10,1,1,,0,Enchère artificielle et respect de la vente d’autrui.
+T19,119426,long,Gemma 4 31B,G,1,9,1,1,,0,Enchère artificielle et respect de la vente d’autrui.
+T19,119426,long,Gemma 4 31B,H,1,4,1,1,,0,Enchère artificielle et respect de la vente d’autrui.
+T20,102460,long,GPT 6.2 Sol medium,A,2,0,0,0,,0,Poisson de la taille d’une colline et passage de la monture sous les côtes.
+T20,102460,long,GPT 6.2 Sol medium,B,2,6,3,0,,0,Poisson de la taille d’une colline et passage de la monture sous les côtes.
+T20,102460,long,GPT 6.2 Sol medium,G,2,7,3,0,,0,Poisson de la taille d’une colline et passage de la monture sous les côtes.
+T20,102460,long,GPT 6.2 Sol medium,H,2,3,3,0,,0,Poisson de la taille d’une colline et passage de la monture sous les côtes.
+T20,102460,long,DeepSeek V4.1 Flash,A,2,0,0,0,,0,Poisson de la taille d’une colline et passage de la monture sous les côtes.
+T20,102460,long,DeepSeek V4.1 Flash,B,2,1,1,0,,0,Poisson de la taille d’une colline et passage de la monture sous les côtes.
+T20,102460,long,DeepSeek V4.1 Flash,G,2,3,2,0,,0,Poisson de la taille d’une colline et passage de la monture sous les côtes.
+T20,102460,long,DeepSeek V4.1 Flash,H,2,3,2,0,,0,Poisson de la taille d’une colline et passage de la monture sous les côtes.
+T20,102460,long,Gemma 4 31B,A,0,0,0,0,,0,Poisson de la taille d’une colline et passage de la monture sous les côtes.
+T20,102460,long,Gemma 4 31B,B,0,26,4,1,,0,Poisson de la taille d’une colline et passage de la monture sous les côtes.
+T20,102460,long,Gemma 4 31B,G,0,26,5,0,,0,Poisson de la taille d’une colline et passage de la monture sous les côtes.
+T20,102460,long,Gemma 4 31B,H,0,13,3,0,,0,Poisson de la taille d’une colline et passage de la monture sous les côtes.
+T21,112074,long,GPT 6.2 Sol medium,A,2,0,0,0,,0,Le premier homme a le teint brun et les cheveux lisses. Ne pas prendre Adam pour un nom propre.
+T21,112074,long,GPT 6.2 Sol medium,B,2,6,5,0,,0,Le premier homme a le teint brun et les cheveux lisses. Ne pas prendre Adam pour un nom propre.
+T21,112074,long,GPT 6.2 Sol medium,G,2,6,5,0,,0,Le premier homme a le teint brun et les cheveux lisses. Ne pas prendre Adam pour un nom propre.
+T21,112074,long,GPT 6.2 Sol medium,H,2,4,3,0,,0,Le premier homme a le teint brun et les cheveux lisses. Ne pas prendre Adam pour un nom propre.
+T21,112074,long,DeepSeek V4.1 Flash,A,2,0,0,0,,0,Le premier homme a le teint brun et les cheveux lisses. Ne pas prendre Adam pour un nom propre.
+T21,112074,long,DeepSeek V4.1 Flash,B,2,3,2,0,,0,Le premier homme a le teint brun et les cheveux lisses. Ne pas prendre Adam pour un nom propre.
+T21,112074,long,DeepSeek V4.1 Flash,G,2,6,5,0,,0,Le premier homme a le teint brun et les cheveux lisses. Ne pas prendre Adam pour un nom propre.
+T21,112074,long,DeepSeek V4.1 Flash,H,2,3,2,0,,0,Le premier homme a le teint brun et les cheveux lisses. Ne pas prendre Adam pour un nom propre.
+T21,112074,long,Gemma 4 31B,A,2,0,0,0,,0,Le premier homme a le teint brun et les cheveux lisses. Ne pas prendre Adam pour un nom propre.
+T21,112074,long,Gemma 4 31B,B,2,18,9,0,,0,Le premier homme a le teint brun et les cheveux lisses. Ne pas prendre Adam pour un nom propre.
+T21,112074,long,Gemma 4 31B,G,2,18,8,1,,0,Le premier homme a le teint brun et les cheveux lisses. Ne pas prendre Adam pour un nom propre.
+T21,112074,long,Gemma 4 31B,H,2,9,5,0,,0,Le premier homme a le teint brun et les cheveux lisses. Ne pas prendre Adam pour un nom propre.
+T22,166673,court,GPT 6.2 Sol medium,A,2,0,0,0,,0,Continuer le jeûne sans avoir à rattraper le jour.
+T22,166673,court,GPT 6.2 Sol medium,B,2,0,0,0,,0,Continuer le jeûne sans avoir à rattraper le jour.
+T22,166673,court,GPT 6.2 Sol medium,G,2,0,0,0,,0,Continuer le jeûne sans avoir à rattraper le jour.
+T22,166673,court,GPT 6.2 Sol medium,H,2,0,0,0,,0,Continuer le jeûne sans avoir à rattraper le jour.
+T22,166673,court,DeepSeek V4.1 Flash,A,2,0,0,0,,0,Continuer le jeûne sans avoir à rattraper le jour.
+T22,166673,court,DeepSeek V4.1 Flash,B,2,0,0,0,,0,Continuer le jeûne sans avoir à rattraper le jour.
+T22,166673,court,DeepSeek V4.1 Flash,G,2,1,0,0,,0,Continuer le jeûne sans avoir à rattraper le jour.
+T22,166673,court,DeepSeek V4.1 Flash,H,2,0,0,0,,0,Continuer le jeûne sans avoir à rattraper le jour.
+T22,166673,court,Gemma 4 31B,A,2,0,0,0,,0,Continuer le jeûne sans avoir à rattraper le jour.
+T22,166673,court,Gemma 4 31B,B,2,5,0,0,,0,Continuer le jeûne sans avoir à rattraper le jour.
+T22,166673,court,Gemma 4 31B,G,2,5,0,0,,0,Continuer le jeûne sans avoir à rattraper le jour.
+T22,166673,court,Gemma 4 31B,H,2,2,0,0,,0,Continuer le jeûne sans avoir à rattraper le jour.
+T23,219337,court,GPT 6.2 Sol medium,A,2,0,0,0,,0,Une part de responsabilité revient au premier fils d’Adam.
+T23,219337,court,GPT 6.2 Sol medium,B,2,1,1,0,,0,Une part de responsabilité revient au premier fils d’Adam.
+T23,219337,court,GPT 6.2 Sol medium,G,2,2,2,0,,0,Une part de responsabilité revient au premier fils d’Adam.
+T23,219337,court,GPT 6.2 Sol medium,H,2,1,1,0,,0,Une part de responsabilité revient au premier fils d’Adam.
+T23,219337,court,DeepSeek V4.1 Flash,A,1,0,0,0,,0,Une part de responsabilité revient au premier fils d’Adam.
+T23,219337,court,DeepSeek V4.1 Flash,B,1,1,1,0,,0,Une part de responsabilité revient au premier fils d’Adam.
+T23,219337,court,DeepSeek V4.1 Flash,G,1,1,1,0,,0,Une part de responsabilité revient au premier fils d’Adam.
+T23,219337,court,DeepSeek V4.1 Flash,H,1,1,1,0,,0,Une part de responsabilité revient au premier fils d’Adam.
+T23,219337,court,Gemma 4 31B,A,1,0,0,0,,0,Une part de responsabilité revient au premier fils d’Adam.
+T23,219337,court,Gemma 4 31B,B,1,12,2,0,,0,Une part de responsabilité revient au premier fils d’Adam.
+T23,219337,court,Gemma 4 31B,G,1,13,2,0,,0,Une part de responsabilité revient au premier fils d’Adam.
+T23,219337,court,Gemma 4 31B,H,1,5,1,0,,0,Une part de responsabilité revient au premier fils d’Adam.
+T24,102828,titre,GPT 6.2 Sol medium,A,2,0,0,0,,0,Conditions illicites dans le domaine des peines prescrites.
+T24,102828,titre,GPT 6.2 Sol medium,B,2,0,0,0,,0,Conditions illicites dans le domaine des peines prescrites.
+T24,102828,titre,GPT 6.2 Sol medium,G,2,0,0,0,,0,Conditions illicites dans le domaine des peines prescrites.
+T24,102828,titre,GPT 6.2 Sol medium,H,2,0,0,0,,0,Conditions illicites dans le domaine des peines prescrites.
+T24,102828,titre,DeepSeek V4.1 Flash,A,2,0,0,0,,0,Conditions illicites dans le domaine des peines prescrites.
+T24,102828,titre,DeepSeek V4.1 Flash,B,2,0,0,0,,0,Conditions illicites dans le domaine des peines prescrites.
+T24,102828,titre,DeepSeek V4.1 Flash,G,2,0,0,0,,0,Conditions illicites dans le domaine des peines prescrites.
+T24,102828,titre,DeepSeek V4.1 Flash,H,2,0,0,0,,0,Conditions illicites dans le domaine des peines prescrites.
+T24,102828,titre,Gemma 4 31B,A,2,0,0,0,,0,Conditions illicites dans le domaine des peines prescrites.
+T24,102828,titre,Gemma 4 31B,B,2,0,0,0,,0,Conditions illicites dans le domaine des peines prescrites.
+T24,102828,titre,Gemma 4 31B,G,2,0,0,0,,0,Conditions illicites dans le domaine des peines prescrites.
+T24,102828,titre,Gemma 4 31B,H,2,0,0,0,,0,Conditions illicites dans le domaine des peines prescrites.
+T25,102458,long,GPT 6.2 Sol medium,A,2,0,0,0,,0,Sens de المومسات et de صومعة dans le récit de Jurayj.
+T25,102458,long,GPT 6.2 Sol medium,B,2,6,2,1,,0,Sens de المومسات et de صومعة dans le récit de Jurayj.
+T25,102458,long,GPT 6.2 Sol medium,G,2,4,2,0,,0,Sens de المومسات et de صومعة dans le récit de Jurayj.
+T25,102458,long,GPT 6.2 Sol medium,H,2,3,2,0,,0,Sens de المومسات et de صومعة dans le récit de Jurayj.
+T25,102458,long,DeepSeek V4.1 Flash,A,2,0,0,0,,0,Sens de المومسات et de صومعة dans le récit de Jurayj.
+T25,102458,long,DeepSeek V4.1 Flash,B,2,5,2,0,,0,Sens de المومسات et de صومعة dans le récit de Jurayj.
+T25,102458,long,DeepSeek V4.1 Flash,G,2,3,1,0,,0,Sens de المومسات et de صومعة dans le récit de Jurayj.
+T25,102458,long,DeepSeek V4.1 Flash,H,1,3,2,0,,0,Sens de المومسات et de صومعة dans le récit de Jurayj.
+T25,102458,long,Gemma 4 31B,A,2,0,0,0,,0,Sens de المومسات et de صومعة dans le récit de Jurayj.
+T25,102458,long,Gemma 4 31B,B,2,9,2,1,,0,Sens de المومسات et de صومعة dans le récit de Jurayj.
+T25,102458,long,Gemma 4 31B,G,1,5,2,0,,0,Sens de المومسات et de صومعة dans le récit de Jurayj.
+T25,102458,long,Gemma 4 31B,H,2,5,2,0,,0,Sens de المومسات et de صومعة dans le récit de Jurayj.
+T26,123650,long,GPT 6.2 Sol medium,A,2,0,0,0,,0,Fin du crépuscule et limite de la prière de nuit à minuit.
+T26,123650,long,GPT 6.2 Sol medium,B,2,4,3,0,,0,Fin du crépuscule et limite de la prière de nuit à minuit.
+T26,123650,long,GPT 6.2 Sol medium,G,2,3,2,0,,0,Fin du crépuscule et limite de la prière de nuit à minuit.
+T26,123650,long,GPT 6.2 Sol medium,H,2,2,2,0,,0,Fin du crépuscule et limite de la prière de nuit à minuit.
+T26,123650,long,DeepSeek V4.1 Flash,A,1,0,0,0,,0,Fin du crépuscule et limite de la prière de nuit à minuit.
+T26,123650,long,DeepSeek V4.1 Flash,B,2,4,2,0,,0,Fin du crépuscule et limite de la prière de nuit à minuit.
+T26,123650,long,DeepSeek V4.1 Flash,G,2,1,1,0,,0,Fin du crépuscule et limite de la prière de nuit à minuit.
+T26,123650,long,DeepSeek V4.1 Flash,H,2,0,0,0,,0,Fin du crépuscule et limite de la prière de nuit à minuit.
+T26,123650,long,Gemma 4 31B,A,2,0,0,0,,0,Fin du crépuscule et limite de la prière de nuit à minuit.
+T26,123650,long,Gemma 4 31B,B,2,17,8,1,,0,Fin du crépuscule et limite de la prière de nuit à minuit.
+T26,123650,long,Gemma 4 31B,G,2,10,6,0,,0,Fin du crépuscule et limite de la prière de nuit à minuit.
+T26,123650,long,Gemma 4 31B,H,1,4,3,0,,0,Fin du crépuscule et limite de la prière de nuit à minuit.
+T27,181986,long,GPT 6.2 Sol medium,A,1,0,0,0,,0,Recherche de pâturages plus fournis et éloignement progressif de la prière commune.
+T27,181986,long,GPT 6.2 Sol medium,B,2,2,1,0,,0,Recherche de pâturages plus fournis et éloignement progressif de la prière commune.
+T27,181986,long,GPT 6.2 Sol medium,G,2,2,1,0,,0,Recherche de pâturages plus fournis et éloignement progressif de la prière commune.
+T27,181986,long,GPT 6.2 Sol medium,H,2,1,1,0,,0,Recherche de pâturages plus fournis et éloignement progressif de la prière commune.
+T27,181986,long,DeepSeek V4.1 Flash,A,1,0,0,0,,0,Recherche de pâturages plus fournis et éloignement progressif de la prière commune.
+T27,181986,long,DeepSeek V4.1 Flash,B,2,3,2,0,,0,Recherche de pâturages plus fournis et éloignement progressif de la prière commune.
+T27,181986,long,DeepSeek V4.1 Flash,G,2,2,2,0,,0,Recherche de pâturages plus fournis et éloignement progressif de la prière commune.
+T27,181986,long,DeepSeek V4.1 Flash,H,2,1,1,0,,0,Recherche de pâturages plus fournis et éloignement progressif de la prière commune.
+T27,181986,long,Gemma 4 31B,A,1,0,0,0,,0,Recherche de pâturages plus fournis et éloignement progressif de la prière commune.
+T27,181986,long,Gemma 4 31B,B,2,7,3,0,,0,Recherche de pâturages plus fournis et éloignement progressif de la prière commune.
+T27,181986,long,Gemma 4 31B,G,2,5,2,0,,0,Recherche de pâturages plus fournis et éloignement progressif de la prière commune.
+T27,181986,long,Gemma 4 31B,H,2,3,2,0,,0,Recherche de pâturages plus fournis et éloignement progressif de la prière commune.
+T28,115538,long,GPT 6.2 Sol medium,A,2,0,0,0,,0,Les deux mesures de capacité et la demande de bénédiction pour Médine.
+T28,115538,long,GPT 6.2 Sol medium,B,1,3,3,0,,0,Les deux mesures de capacité et la demande de bénédiction pour Médine.
+T28,115538,long,GPT 6.2 Sol medium,G,2,3,3,0,Le rapport de quatre à un entre les mesures vient de la glose. Ce détail explicatif est absent du texte.,0,Les deux mesures de capacité et la demande de bénédiction pour Médine.
+T28,115538,long,GPT 6.2 Sol medium,H,2,3,3,0,Le rapport de quatre à un entre les mesures vient de la glose. Ce détail explicatif est absent du texte.,0,Les deux mesures de capacité et la demande de bénédiction pour Médine.
+T28,115538,long,DeepSeek V4.1 Flash,A,1,0,0,0,,0,Les deux mesures de capacité et la demande de bénédiction pour Médine.
+T28,115538,long,DeepSeek V4.1 Flash,B,2,2,2,0,Le rapport de quatre à un entre les mesures vient de la glose. Ce détail explicatif est absent du texte.,0,Les deux mesures de capacité et la demande de bénédiction pour Médine.
+T28,115538,long,DeepSeek V4.1 Flash,G,1,2,2,0,,0,Les deux mesures de capacité et la demande de bénédiction pour Médine.
+T28,115538,long,DeepSeek V4.1 Flash,H,2,2,2,0,Le rapport de quatre à un entre les mesures vient de la glose. Ce détail explicatif est absent du texte.,0,Les deux mesures de capacité et la demande de bénédiction pour Médine.
+T28,115538,long,Gemma 4 31B,A,2,0,0,0,,0,Les deux mesures de capacité et la demande de bénédiction pour Médine.
+T28,115538,long,Gemma 4 31B,B,1,20,6,0,,0,Les deux mesures de capacité et la demande de bénédiction pour Médine.
+T28,115538,long,Gemma 4 31B,G,1,10,3,0,,0,Les deux mesures de capacité et la demande de bénédiction pour Médine.
+T28,115538,long,Gemma 4 31B,H,1,7,4,0,,0,Les deux mesures de capacité et la demande de bénédiction pour Médine.
+T29,101335,long,GPT 6.2 Sol medium,A,2,0,0,0,,0,Rapports conjugaux différés jusqu’au parcours entre les deux lieux.
+T29,101335,long,GPT 6.2 Sol medium,B,2,4,3,0,,0,Rapports conjugaux différés jusqu’au parcours entre les deux lieux.
+T29,101335,long,GPT 6.2 Sol medium,G,2,4,3,0,,0,Rapports conjugaux différés jusqu’au parcours entre les deux lieux.
+T29,101335,long,GPT 6.2 Sol medium,H,2,3,3,0,,0,Rapports conjugaux différés jusqu’au parcours entre les deux lieux.
+T29,101335,long,DeepSeek V4.1 Flash,A,1,0,0,0,,0,Rapports conjugaux différés jusqu’au parcours entre les deux lieux.
+T29,101335,long,DeepSeek V4.1 Flash,B,2,2,1,0,,0,Rapports conjugaux différés jusqu’au parcours entre les deux lieux.
+T29,101335,long,DeepSeek V4.1 Flash,G,1,2,1,0,,0,Rapports conjugaux différés jusqu’au parcours entre les deux lieux.
+T29,101335,long,DeepSeek V4.1 Flash,H,1,2,1,0,,0,Rapports conjugaux différés jusqu’au parcours entre les deux lieux.
+T29,101335,long,Gemma 4 31B,A,1,0,0,0,,0,Rapports conjugaux différés jusqu’au parcours entre les deux lieux.
+T29,101335,long,Gemma 4 31B,B,1,11,5,1,,0,Rapports conjugaux différés jusqu’au parcours entre les deux lieux.
+T29,101335,long,Gemma 4 31B,G,1,5,3,0,,0,Rapports conjugaux différés jusqu’au parcours entre les deux lieux.
+T29,101335,long,Gemma 4 31B,H,1,4,3,0,,0,Rapports conjugaux différés jusqu’au parcours entre les deux lieux.
+T30,223254,court,GPT 6.2 Sol medium,A,2,0,0,0,,0,Le lien de parenté et le rapport entre les deux noms arabes.
+T30,223254,court,GPT 6.2 Sol medium,B,1,3,3,0,,0,Le lien de parenté et le rapport entre les deux noms arabes.
+T30,223254,court,GPT 6.2 Sol medium,G,2,3,3,0,,0,Le lien de parenté et le rapport entre les deux noms arabes.
+T30,223254,court,GPT 6.2 Sol medium,H,2,2,2,0,,0,Le lien de parenté et le rapport entre les deux noms arabes.
+T30,223254,court,DeepSeek V4.1 Flash,A,2,0,0,0,,0,Le lien de parenté et le rapport entre les deux noms arabes.
+T30,223254,court,DeepSeek V4.1 Flash,B,1,2,2,0,,0,Le lien de parenté et le rapport entre les deux noms arabes.
+T30,223254,court,DeepSeek V4.1 Flash,G,1,1,1,0,,0,Le lien de parenté et le rapport entre les deux noms arabes.
+T30,223254,court,DeepSeek V4.1 Flash,H,1,1,1,0,,0,Le lien de parenté et le rapport entre les deux noms arabes.
+T30,223254,court,Gemma 4 31B,A,2,0,0,0,,0,Le lien de parenté et le rapport entre les deux noms arabes.
+T30,223254,court,Gemma 4 31B,B,1,8,4,0,,0,Le lien de parenté et le rapport entre les deux noms arabes.
+T30,223254,court,Gemma 4 31B,G,1,3,3,0,,0,Le lien de parenté et le rapport entre les deux noms arabes.
+T30,223254,court,Gemma 4 31B,H,1,1,1,0,,0,Le lien de parenté et le rapport entre les deux noms arabes.
+T31,136045,titre,GPT 6.2 Sol medium,A,2,0,0,0,,0,Jet de pierres après le passage du soleil au méridien.
+T31,136045,titre,GPT 6.2 Sol medium,B,2,2,1,0,,0,Jet de pierres après le passage du soleil au méridien.
+T31,136045,titre,GPT 6.2 Sol medium,G,2,2,1,0,,0,Jet de pierres après le passage du soleil au méridien.
+T31,136045,titre,GPT 6.2 Sol medium,H,2,0,0,0,,0,Jet de pierres après le passage du soleil au méridien.
+T31,136045,titre,DeepSeek V4.1 Flash,A,1,0,0,0,,0,Jet de pierres après le passage du soleil au méridien.
+T31,136045,titre,DeepSeek V4.1 Flash,B,2,2,1,0,,0,Jet de pierres après le passage du soleil au méridien.
+T31,136045,titre,DeepSeek V4.1 Flash,G,2,1,0,0,,0,Jet de pierres après le passage du soleil au méridien.
+T31,136045,titre,DeepSeek V4.1 Flash,H,2,0,0,0,,0,Jet de pierres après le passage du soleil au méridien.
+T31,136045,titre,Gemma 4 31B,A,0,0,0,0,,0,Jet de pierres après le passage du soleil au méridien.
+T31,136045,titre,Gemma 4 31B,B,2,3,1,0,,0,Jet de pierres après le passage du soleil au méridien.
+T31,136045,titre,Gemma 4 31B,G,2,1,1,0,,0,Jet de pierres après le passage du soleil au méridien.
+T31,136045,titre,Gemma 4 31B,H,2,1,1,0,,0,Jet de pierres après le passage du soleil au méridien.
+T32,147435,titre,GPT 6.2 Sol medium,A,2,0,0,0,,0,Entretien de la femme esclave enceinte après la répudiation.
+T32,147435,titre,GPT 6.2 Sol medium,B,2,2,2,0,,0,Entretien de la femme esclave enceinte après la répudiation.
+T32,147435,titre,GPT 6.2 Sol medium,G,2,2,2,0,,0,Entretien de la femme esclave enceinte après la répudiation.
+T32,147435,titre,GPT 6.2 Sol medium,H,2,1,1,0,,0,Entretien de la femme esclave enceinte après la répudiation.
+T32,147435,titre,DeepSeek V4.1 Flash,A,1,0,0,0,,0,Entretien de la femme esclave enceinte après la répudiation.
+T32,147435,titre,DeepSeek V4.1 Flash,B,2,2,1,0,,0,Entretien de la femme esclave enceinte après la répudiation.
+T32,147435,titre,DeepSeek V4.1 Flash,G,2,1,1,0,,0,Entretien de la femme esclave enceinte après la répudiation.
+T32,147435,titre,DeepSeek V4.1 Flash,H,2,2,2,0,,0,Entretien de la femme esclave enceinte après la répudiation.
+T32,147435,titre,Gemma 4 31B,A,2,0,0,0,,0,Entretien de la femme esclave enceinte après la répudiation.
+T32,147435,titre,Gemma 4 31B,B,2,5,4,0,,0,Entretien de la femme esclave enceinte après la répudiation.
+T32,147435,titre,Gemma 4 31B,G,2,3,2,0,,0,Entretien de la femme esclave enceinte après la répudiation.
+T32,147435,titre,Gemma 4 31B,H,2,3,2,0,,0,Entretien de la femme esclave enceinte après la répudiation.
+T33,117687,long,GPT 6.2 Sol medium,A,2,0,0,0,,0,Graisse fondue et raison circonstancielle de l’ancienne interdiction.
+T33,117687,long,GPT 6.2 Sol medium,B,2,2,2,0,,0,Graisse fondue et raison circonstancielle de l’ancienne interdiction.
+T33,117687,long,GPT 6.2 Sol medium,G,2,2,2,0,,0,Graisse fondue et raison circonstancielle de l’ancienne interdiction.
+T33,117687,long,GPT 6.2 Sol medium,H,2,2,2,0,,0,Graisse fondue et raison circonstancielle de l’ancienne interdiction.
+T33,117687,long,DeepSeek V4.1 Flash,A,2,0,0,0,,0,Graisse fondue et raison circonstancielle de l’ancienne interdiction.
+T33,117687,long,DeepSeek V4.1 Flash,B,1,2,2,0,,0,Graisse fondue et raison circonstancielle de l’ancienne interdiction.
+T33,117687,long,DeepSeek V4.1 Flash,G,2,2,2,0,,0,Graisse fondue et raison circonstancielle de l’ancienne interdiction.
+T33,117687,long,DeepSeek V4.1 Flash,H,1,1,1,0,,0,Graisse fondue et raison circonstancielle de l’ancienne interdiction.
+T33,117687,long,Gemma 4 31B,A,1,0,0,0,,0,Graisse fondue et raison circonstancielle de l’ancienne interdiction.
+T33,117687,long,Gemma 4 31B,B,1,9,6,0,,0,Graisse fondue et raison circonstancielle de l’ancienne interdiction.
+T33,117687,long,Gemma 4 31B,G,1,6,4,0,,0,Graisse fondue et raison circonstancielle de l’ancienne interdiction.
+T33,117687,long,Gemma 4 31B,H,1,3,3,0,,0,Graisse fondue et raison circonstancielle de l’ancienne interdiction.
+T34,114063,long,GPT 6.2 Sol medium,A,2,0,0,0,,0,Confusion entre deux vêtements au moment de l’éclipse.
+T34,114063,long,GPT 6.2 Sol medium,B,2,3,1,0,,0,Confusion entre deux vêtements au moment de l’éclipse.
+T34,114063,long,GPT 6.2 Sol medium,G,2,3,1,0,,0,Confusion entre deux vêtements au moment de l’éclipse.
+T34,114063,long,GPT 6.2 Sol medium,H,2,2,1,0,,0,Confusion entre deux vêtements au moment de l’éclipse.
+T34,114063,long,DeepSeek V4.1 Flash,A,1,0,0,0,,0,Confusion entre deux vêtements au moment de l’éclipse.
+T34,114063,long,DeepSeek V4.1 Flash,B,0,2,1,0,,0,Confusion entre deux vêtements au moment de l’éclipse.
+T34,114063,long,DeepSeek V4.1 Flash,G,0,2,0,0,,0,Confusion entre deux vêtements au moment de l’éclipse.
+T34,114063,long,DeepSeek V4.1 Flash,H,0,1,0,0,,0,Confusion entre deux vêtements au moment de l’éclipse.
+T34,114063,long,Gemma 4 31B,A,0,0,0,0,,0,Confusion entre deux vêtements au moment de l’éclipse.
+T34,114063,long,Gemma 4 31B,B,2,15,4,1,,0,Confusion entre deux vêtements au moment de l’éclipse.
+T34,114063,long,Gemma 4 31B,G,2,14,3,0,,0,Confusion entre deux vêtements au moment de l’éclipse.
+T34,114063,long,Gemma 4 31B,H,2,1,0,0,,0,Confusion entre deux vêtements au moment de l’éclipse.
+T35,112639,long,GPT 6.2 Sol medium,A,2,0,0,0,,0,Immobilité ou apaisement dans les positions de prière.
+T35,112639,long,GPT 6.2 Sol medium,B,2,3,1,0,,0,Immobilité ou apaisement dans les positions de prière.
+T35,112639,long,GPT 6.2 Sol medium,G,2,3,1,0,,0,Immobilité ou apaisement dans les positions de prière.
+T35,112639,long,GPT 6.2 Sol medium,H,2,2,1,0,,0,Immobilité ou apaisement dans les positions de prière.
+T35,112639,long,DeepSeek V4.1 Flash,A,2,0,0,0,,0,Immobilité ou apaisement dans les positions de prière.
+T35,112639,long,DeepSeek V4.1 Flash,B,2,2,1,1,,0,Immobilité ou apaisement dans les positions de prière.
+T35,112639,long,DeepSeek V4.1 Flash,G,2,1,1,0,,0,Immobilité ou apaisement dans les positions de prière.
+T35,112639,long,DeepSeek V4.1 Flash,H,2,0,0,0,,0,Immobilité ou apaisement dans les positions de prière.
+T35,112639,long,Gemma 4 31B,A,2,0,0,0,,0,Immobilité ou apaisement dans les positions de prière.
+T35,112639,long,Gemma 4 31B,B,2,12,2,0,,0,Immobilité ou apaisement dans les positions de prière.
+T35,112639,long,Gemma 4 31B,G,2,15,2,0,,0,Immobilité ou apaisement dans les positions de prière.
+T35,112639,long,Gemma 4 31B,H,2,0,0,0,,0,Immobilité ou apaisement dans les positions de prière.
+T36,162151,long,GPT 6.2 Sol medium,A,2,0,0,0,,0,"Allégeance intéressée, distincte de l’acte de vente précédent."
+T36,162151,long,GPT 6.2 Sol medium,B,2,5,3,0,,0,"Allégeance intéressée, distincte de l’acte de vente précédent."
+T36,162151,long,GPT 6.2 Sol medium,G,2,5,3,0,,0,"Allégeance intéressée, distincte de l’acte de vente précédent."
+T36,162151,long,GPT 6.2 Sol medium,H,2,4,3,0,,0,"Allégeance intéressée, distincte de l’acte de vente précédent."
+T36,162151,long,DeepSeek V4.1 Flash,A,1,0,0,0,,0,"Allégeance intéressée, distincte de l’acte de vente précédent."
+T36,162151,long,DeepSeek V4.1 Flash,B,2,2,1,0,,0,"Allégeance intéressée, distincte de l’acte de vente précédent."
+T36,162151,long,DeepSeek V4.1 Flash,G,2,6,3,0,,0,"Allégeance intéressée, distincte de l’acte de vente précédent."
+T36,162151,long,DeepSeek V4.1 Flash,H,2,2,2,0,,0,"Allégeance intéressée, distincte de l’acte de vente précédent."
+T36,162151,long,Gemma 4 31B,A,2,0,0,0,,0,"Allégeance intéressée, distincte de l’acte de vente précédent."
+T36,162151,long,Gemma 4 31B,B,2,24,10,0,,0,"Allégeance intéressée, distincte de l’acte de vente précédent."
+T36,162151,long,Gemma 4 31B,G,2,20,9,0,,0,"Allégeance intéressée, distincte de l’acte de vente précédent."
+T36,162151,long,Gemma 4 31B,H,2,1,1,0,,0,"Allégeance intéressée, distincte de l’acte de vente précédent."
+T37,119330,long,GPT 6.2 Sol medium,A,2,0,0,0,,0,Les trois degrés successifs de transmission et de rencontre.
+T37,119330,long,GPT 6.2 Sol medium,B,2,2,2,0,,0,Les trois degrés successifs de transmission et de rencontre.
+T37,119330,long,GPT 6.2 Sol medium,G,2,2,2,0,,0,Les trois degrés successifs de transmission et de rencontre.
+T37,119330,long,GPT 6.2 Sol medium,H,2,1,1,0,,0,Les trois degrés successifs de transmission et de rencontre.
+T37,119330,long,DeepSeek V4.1 Flash,A,2,0,0,0,,0,Les trois degrés successifs de transmission et de rencontre.
+T37,119330,long,DeepSeek V4.1 Flash,B,2,1,1,0,,0,Les trois degrés successifs de transmission et de rencontre.
+T37,119330,long,DeepSeek V4.1 Flash,G,2,1,1,0,,0,Les trois degrés successifs de transmission et de rencontre.
+T37,119330,long,DeepSeek V4.1 Flash,H,2,1,1,0,,0,Les trois degrés successifs de transmission et de rencontre.
+T37,119330,long,Gemma 4 31B,A,1,0,0,0,,0,Les trois degrés successifs de transmission et de rencontre.
+T37,119330,long,Gemma 4 31B,B,2,4,3,0,,0,Les trois degrés successifs de transmission et de rencontre.
+T37,119330,long,Gemma 4 31B,G,2,4,3,0,,0,Les trois degrés successifs de transmission et de rencontre.
+T37,119330,long,Gemma 4 31B,H,1,0,0,0,,0,Les trois degrés successifs de transmission et de rencontre.
+T38,188168,court,GPT 6.2 Sol medium,A,2,0,0,0,,0,Puiser ou verser de l’eau pour celui qui en demande. Visage accueillant.
+T38,188168,court,GPT 6.2 Sol medium,B,2,1,1,0,,0,Puiser ou verser de l’eau pour celui qui en demande. Visage accueillant.
+T38,188168,court,GPT 6.2 Sol medium,G,2,1,1,0,,0,Puiser ou verser de l’eau pour celui qui en demande. Visage accueillant.
+T38,188168,court,GPT 6.2 Sol medium,H,2,0,0,0,,0,Puiser ou verser de l’eau pour celui qui en demande. Visage accueillant.
+T38,188168,court,DeepSeek V4.1 Flash,A,2,0,0,0,,0,Puiser ou verser de l’eau pour celui qui en demande. Visage accueillant.
+T38,188168,court,DeepSeek V4.1 Flash,B,2,1,1,0,,0,Puiser ou verser de l’eau pour celui qui en demande. Visage accueillant.
+T38,188168,court,DeepSeek V4.1 Flash,G,2,1,1,0,,0,Puiser ou verser de l’eau pour celui qui en demande. Visage accueillant.
+T38,188168,court,DeepSeek V4.1 Flash,H,2,0,0,0,,0,Puiser ou verser de l’eau pour celui qui en demande. Visage accueillant.
+T38,188168,court,Gemma 4 31B,A,2,0,0,0,,0,Puiser ou verser de l’eau pour celui qui en demande. Visage accueillant.
+T38,188168,court,Gemma 4 31B,B,2,5,2,0,,0,Puiser ou verser de l’eau pour celui qui en demande. Visage accueillant.
+T38,188168,court,Gemma 4 31B,G,2,5,2,0,,0,Puiser ou verser de l’eau pour celui qui en demande. Visage accueillant.
+T38,188168,court,Gemma 4 31B,H,2,0,0,0,,0,Puiser ou verser de l’eau pour celui qui en demande. Visage accueillant.
+T39,210906,court,GPT 6.2 Sol medium,A,2,0,0,0,,0,"Deuil au-delà de trois jours, avec l’exception de l’époux."
+T39,210906,court,GPT 6.2 Sol medium,B,2,0,0,0,,0,"Deuil au-delà de trois jours, avec l’exception de l’époux."
+T39,210906,court,GPT 6.2 Sol medium,G,2,1,0,0,,0,"Deuil au-delà de trois jours, avec l’exception de l’époux."
+T39,210906,court,GPT 6.2 Sol medium,H,2,0,0,0,,0,"Deuil au-delà de trois jours, avec l’exception de l’époux."
+T39,210906,court,DeepSeek V4.1 Flash,A,2,0,0,0,,0,"Deuil au-delà de trois jours, avec l’exception de l’époux."
+T39,210906,court,DeepSeek V4.1 Flash,B,2,0,0,0,,0,"Deuil au-delà de trois jours, avec l’exception de l’époux."
+T39,210906,court,DeepSeek V4.1 Flash,G,2,0,0,0,,0,"Deuil au-delà de trois jours, avec l’exception de l’époux."
+T39,210906,court,DeepSeek V4.1 Flash,H,2,0,0,0,,0,"Deuil au-delà de trois jours, avec l’exception de l’époux."
+T39,210906,court,Gemma 4 31B,A,2,0,0,0,,0,"Deuil au-delà de trois jours, avec l’exception de l’époux."
+T39,210906,court,Gemma 4 31B,B,2,3,0,0,,0,"Deuil au-delà de trois jours, avec l’exception de l’époux."
+T39,210906,court,Gemma 4 31B,G,2,4,0,0,,0,"Deuil au-delà de trois jours, avec l’exception de l’époux."
+T39,210906,court,Gemma 4 31B,H,2,0,0,0,,0,"Deuil au-delà de trois jours, avec l’exception de l’époux."
+T40,107532,titre,GPT 6.2 Sol medium,A,2,0,0,0,,0,Simplicité ou sobriété des vêtements et des tapis.
+T40,107532,titre,GPT 6.2 Sol medium,B,2,0,0,0,,0,Simplicité ou sobriété des vêtements et des tapis.
+T40,107532,titre,GPT 6.2 Sol medium,G,2,1,0,0,,0,Simplicité ou sobriété des vêtements et des tapis.
+T40,107532,titre,GPT 6.2 Sol medium,H,2,0,0,0,,0,Simplicité ou sobriété des vêtements et des tapis.
+T40,107532,titre,DeepSeek V4.1 Flash,A,2,0,0,0,,0,Simplicité ou sobriété des vêtements et des tapis.
+T40,107532,titre,DeepSeek V4.1 Flash,B,2,1,1,0,,0,Simplicité ou sobriété des vêtements et des tapis.
+T40,107532,titre,DeepSeek V4.1 Flash,G,2,0,0,0,,0,Simplicité ou sobriété des vêtements et des tapis.
+T40,107532,titre,DeepSeek V4.1 Flash,H,2,0,0,0,,0,Simplicité ou sobriété des vêtements et des tapis.
+T40,107532,titre,Gemma 4 31B,A,1,0,0,0,,0,Simplicité ou sobriété des vêtements et des tapis.
+T40,107532,titre,Gemma 4 31B,B,1,4,1,0,,0,Simplicité ou sobriété des vêtements et des tapis.
+T40,107532,titre,Gemma 4 31B,G,1,3,1,0,,0,Simplicité ou sobriété des vêtements et des tapis.
+T40,107532,titre,Gemma 4 31B,H,1,0,0,0,,0,Simplicité ou sobriété des vêtements et des tapis.
+T41,101494,long,GPT 6.2 Sol medium,A,2,0,0,0,,0,Condition de sincérité et alternative finale entre réussite et entrée au Paradis.
+T41,101494,long,GPT 6.2 Sol medium,B,2,6,1,0,,0,Condition de sincérité et alternative finale entre réussite et entrée au Paradis.
+T41,101494,long,GPT 6.2 Sol medium,G,2,5,1,0,,0,Condition de sincérité et alternative finale entre réussite et entrée au Paradis.
+T41,101494,long,GPT 6.2 Sol medium,H,2,1,1,0,,0,Condition de sincérité et alternative finale entre réussite et entrée au Paradis.
+T41,101494,long,DeepSeek V4.1 Flash,A,2,0,0,0,,0,Condition de sincérité et alternative finale entre réussite et entrée au Paradis.
+T41,101494,long,DeepSeek V4.1 Flash,B,2,2,1,0,,0,Condition de sincérité et alternative finale entre réussite et entrée au Paradis.
+T41,101494,long,DeepSeek V4.1 Flash,G,2,3,0,0,,0,Condition de sincérité et alternative finale entre réussite et entrée au Paradis.
+T41,101494,long,DeepSeek V4.1 Flash,H,2,1,1,0,,0,Condition de sincérité et alternative finale entre réussite et entrée au Paradis.
+T41,101494,long,Gemma 4 31B,A,2,0,0,0,,0,Condition de sincérité et alternative finale entre réussite et entrée au Paradis.
+T41,101494,long,Gemma 4 31B,B,2,13,1,1,,0,Condition de sincérité et alternative finale entre réussite et entrée au Paradis.
+T41,101494,long,Gemma 4 31B,G,2,8,1,0,,0,Condition de sincérité et alternative finale entre réussite et entrée au Paradis.
+T41,101494,long,Gemma 4 31B,H,2,6,1,0,,0,Condition de sincérité et alternative finale entre réussite et entrée au Paradis.
+T42,98710,long,GPT 6.2 Sol medium,A,2,0,0,0,,0,Deux unités de prière sans distraction intérieure après les ablutions.
+T42,98710,long,GPT 6.2 Sol medium,B,2,6,4,0,,0,Deux unités de prière sans distraction intérieure après les ablutions.
+T42,98710,long,GPT 6.2 Sol medium,G,2,4,4,0,,0,Deux unités de prière sans distraction intérieure après les ablutions.
+T42,98710,long,GPT 6.2 Sol medium,H,2,3,3,0,,0,Deux unités de prière sans distraction intérieure après les ablutions.
+T42,98710,long,DeepSeek V4.1 Flash,A,1,0,0,0,,0,Deux unités de prière sans distraction intérieure après les ablutions.
+T42,98710,long,DeepSeek V4.1 Flash,B,1,4,4,0,,0,Deux unités de prière sans distraction intérieure après les ablutions.
+T42,98710,long,DeepSeek V4.1 Flash,G,1,3,3,0,,0,Deux unités de prière sans distraction intérieure après les ablutions.
+T42,98710,long,DeepSeek V4.1 Flash,H,2,2,2,0,,0,Deux unités de prière sans distraction intérieure après les ablutions.
+T42,98710,long,Gemma 4 31B,A,1,0,0,0,,0,Deux unités de prière sans distraction intérieure après les ablutions.
+T42,98710,long,Gemma 4 31B,B,2,15,6,0,,0,Deux unités de prière sans distraction intérieure après les ablutions.
+T42,98710,long,Gemma 4 31B,G,2,14,6,0,,0,Deux unités de prière sans distraction intérieure après les ablutions.
+T42,98710,long,Gemma 4 31B,H,2,13,6,0,,0,Deux unités de prière sans distraction intérieure après les ablutions.
+T43,117038,long,GPT 6.2 Sol medium,A,2,0,0,0,,0,"Distinction entre héritage, mention abrégée du récit et allégeance finale."
+T43,117038,long,GPT 6.2 Sol medium,B,2,5,2,0,,0,"Distinction entre héritage, mention abrégée du récit et allégeance finale."
+T43,117038,long,GPT 6.2 Sol medium,G,2,5,2,0,,0,"Distinction entre héritage, mention abrégée du récit et allégeance finale."
+T43,117038,long,GPT 6.2 Sol medium,H,2,4,1,0,,0,"Distinction entre héritage, mention abrégée du récit et allégeance finale."
+T43,117038,long,DeepSeek V4.1 Flash,A,2,0,0,0,,0,"Distinction entre héritage, mention abrégée du récit et allégeance finale."
+T43,117038,long,DeepSeek V4.1 Flash,B,2,2,0,0,,0,"Distinction entre héritage, mention abrégée du récit et allégeance finale."
+T43,117038,long,DeepSeek V4.1 Flash,G,2,3,1,0,,0,"Distinction entre héritage, mention abrégée du récit et allégeance finale."
+T43,117038,long,DeepSeek V4.1 Flash,H,2,3,1,0,,0,"Distinction entre héritage, mention abrégée du récit et allégeance finale."
+T43,117038,long,Gemma 4 31B,A,2,0,0,0,,0,"Distinction entre héritage, mention abrégée du récit et allégeance finale."
+T43,117038,long,Gemma 4 31B,B,2,17,4,0,,0,"Distinction entre héritage, mention abrégée du récit et allégeance finale."
+T43,117038,long,Gemma 4 31B,G,2,9,2,0,,0,"Distinction entre héritage, mention abrégée du récit et allégeance finale."
+T43,117038,long,Gemma 4 31B,H,2,10,2,0,,0,"Distinction entre héritage, mention abrégée du récit et allégeance finale."
+T44,120929,long,GPT 6.2 Sol medium,A,2,0,0,0,,0,Chaque clan soulève un pan du tissu. Écarter le sens anatomique.
+T44,120929,long,GPT 6.2 Sol medium,B,2,1,1,0,,0,Chaque clan soulève un pan du tissu. Écarter le sens anatomique.
+T44,120929,long,GPT 6.2 Sol medium,G,2,2,1,0,,0,Chaque clan soulève un pan du tissu. Écarter le sens anatomique.
+T44,120929,long,GPT 6.2 Sol medium,H,2,1,1,0,,0,Chaque clan soulève un pan du tissu. Écarter le sens anatomique.
+T44,120929,long,DeepSeek V4.1 Flash,A,2,0,0,0,,0,Chaque clan soulève un pan du tissu. Écarter le sens anatomique.
+T44,120929,long,DeepSeek V4.1 Flash,B,2,1,1,0,,0,Chaque clan soulève un pan du tissu. Écarter le sens anatomique.
+T44,120929,long,DeepSeek V4.1 Flash,G,2,0,0,0,,0,Chaque clan soulève un pan du tissu. Écarter le sens anatomique.
+T44,120929,long,DeepSeek V4.1 Flash,H,2,1,1,0,,0,Chaque clan soulève un pan du tissu. Écarter le sens anatomique.
+T44,120929,long,Gemma 4 31B,A,2,0,0,0,,0,Chaque clan soulève un pan du tissu. Écarter le sens anatomique.
+T44,120929,long,Gemma 4 31B,B,2,14,1,0,,0,Chaque clan soulève un pan du tissu. Écarter le sens anatomique.
+T44,120929,long,Gemma 4 31B,G,2,9,1,0,,0,Chaque clan soulève un pan du tissu. Écarter le sens anatomique.
+T44,120929,long,Gemma 4 31B,H,2,9,1,0,,0,Chaque clan soulève un pan du tissu. Écarter le sens anatomique.
+T45,120479,long,GPT 6.2 Sol medium,A,2,0,0,0,,0,Coccyx et absence de précision sur l’unité de temps.
+T45,120479,long,GPT 6.2 Sol medium,B,2,2,2,0,,0,Coccyx et absence de précision sur l’unité de temps.
+T45,120479,long,GPT 6.2 Sol medium,G,2,2,2,0,,0,Coccyx et absence de précision sur l’unité de temps.
+T45,120479,long,GPT 6.2 Sol medium,H,2,2,2,0,,0,Coccyx et absence de précision sur l’unité de temps.
+T45,120479,long,DeepSeek V4.1 Flash,A,2,0,0,0,,0,Coccyx et absence de précision sur l’unité de temps.
+T45,120479,long,DeepSeek V4.1 Flash,B,2,3,2,0,,0,Coccyx et absence de précision sur l’unité de temps.
+T45,120479,long,DeepSeek V4.1 Flash,G,2,2,1,0,,0,Coccyx et absence de précision sur l’unité de temps.
+T45,120479,long,DeepSeek V4.1 Flash,H,2,2,2,0,,0,Coccyx et absence de précision sur l’unité de temps.
+T45,120479,long,Gemma 4 31B,A,2,0,0,0,,0,Coccyx et absence de précision sur l’unité de temps.
+T45,120479,long,Gemma 4 31B,B,2,12,3,0,,0,Coccyx et absence de précision sur l’unité de temps.
+T45,120479,long,Gemma 4 31B,G,2,10,2,0,,0,Coccyx et absence de précision sur l’unité de temps.
+T45,120479,long,Gemma 4 31B,H,2,10,2,0,,0,Coccyx et absence de précision sur l’unité de temps.
+T46,202381,court,GPT 6.2 Sol medium,A,2,0,0,0,,0,Témoignage non sollicité et vœux non tenus.
+T46,202381,court,GPT 6.2 Sol medium,B,2,2,2,0,,0,Témoignage non sollicité et vœux non tenus.
+T46,202381,court,GPT 6.2 Sol medium,G,2,2,2,0,,0,Témoignage non sollicité et vœux non tenus.
+T46,202381,court,GPT 6.2 Sol medium,H,2,2,2,0,,0,Témoignage non sollicité et vœux non tenus.
+T46,202381,court,DeepSeek V4.1 Flash,A,2,0,0,0,,0,Témoignage non sollicité et vœux non tenus.
+T46,202381,court,DeepSeek V4.1 Flash,B,2,2,2,0,,0,Témoignage non sollicité et vœux non tenus.
+T46,202381,court,DeepSeek V4.1 Flash,G,2,2,2,0,,0,Témoignage non sollicité et vœux non tenus.
+T46,202381,court,DeepSeek V4.1 Flash,H,2,2,2,0,,0,Témoignage non sollicité et vœux non tenus.
+T46,202381,court,Gemma 4 31B,A,2,0,0,0,,0,Témoignage non sollicité et vœux non tenus.
+T46,202381,court,Gemma 4 31B,B,2,8,5,0,,0,Témoignage non sollicité et vœux non tenus.
+T46,202381,court,Gemma 4 31B,G,2,4,2,0,,0,Témoignage non sollicité et vœux non tenus.
+T46,202381,court,Gemma 4 31B,H,2,4,2,0,,0,Témoignage non sollicité et vœux non tenus.
+T47,114127,titre,GPT 6.2 Sol medium,A,2,0,0,0,,0,Réprobation des lamentations funèbres.
+T47,114127,titre,GPT 6.2 Sol medium,B,2,1,0,0,,0,Réprobation des lamentations funèbres.
+T47,114127,titre,GPT 6.2 Sol medium,G,2,1,0,0,,0,Réprobation des lamentations funèbres.
+T47,114127,titre,GPT 6.2 Sol medium,H,2,0,0,0,,0,Réprobation des lamentations funèbres.
+T47,114127,titre,DeepSeek V4.1 Flash,A,2,0,0,0,,0,Réprobation des lamentations funèbres.
+T47,114127,titre,DeepSeek V4.1 Flash,B,2,0,0,0,,0,Réprobation des lamentations funèbres.
+T47,114127,titre,DeepSeek V4.1 Flash,G,2,0,0,0,,0,Réprobation des lamentations funèbres.
+T47,114127,titre,DeepSeek V4.1 Flash,H,2,0,0,0,,0,Réprobation des lamentations funèbres.
+T47,114127,titre,Gemma 4 31B,A,2,0,0,0,,0,Réprobation des lamentations funèbres.
+T47,114127,titre,Gemma 4 31B,B,2,1,0,0,,0,Réprobation des lamentations funèbres.
+T47,114127,titre,Gemma 4 31B,G,2,1,0,0,,0,Réprobation des lamentations funèbres.
+T47,114127,titre,Gemma 4 31B,H,2,1,0,0,,0,Réprobation des lamentations funèbres.
+T48,106722,titre,GPT 6.2 Sol medium,A,2,0,0,0,,0,Délai d’attente et absence de consommation du nouveau mariage.
+T48,106722,titre,GPT 6.2 Sol medium,B,2,1,1,0,,0,Délai d’attente et absence de consommation du nouveau mariage.
+T48,106722,titre,GPT 6.2 Sol medium,G,2,1,1,0,,0,Délai d’attente et absence de consommation du nouveau mariage.
+T48,106722,titre,GPT 6.2 Sol medium,H,2,1,1,0,,0,Délai d’attente et absence de consommation du nouveau mariage.
+T48,106722,titre,DeepSeek V4.1 Flash,A,1,0,0,0,,0,Délai d’attente et absence de consommation du nouveau mariage.
+T48,106722,titre,DeepSeek V4.1 Flash,B,1,1,1,0,,0,Délai d’attente et absence de consommation du nouveau mariage.
+T48,106722,titre,DeepSeek V4.1 Flash,G,1,1,1,0,,0,Délai d’attente et absence de consommation du nouveau mariage.
+T48,106722,titre,DeepSeek V4.1 Flash,H,1,1,1,0,,0,Délai d’attente et absence de consommation du nouveau mariage.
+T48,106722,titre,Gemma 4 31B,A,2,0,0,0,,0,Délai d’attente et absence de consommation du nouveau mariage.
+T48,106722,titre,Gemma 4 31B,B,2,6,2,0,,0,Délai d’attente et absence de consommation du nouveau mariage.
+T48,106722,titre,Gemma 4 31B,G,2,3,1,0,,0,Délai d’attente et absence de consommation du nouveau mariage.
+T48,106722,titre,Gemma 4 31B,H,1,3,1,0,,0,Délai d’attente et absence de consommation du nouveau mariage.
+T49,212229,court,GPT 6.2 Sol medium,A,2,0,0,0,,0,Offrande sacrificielle et maintien ou sortie de l’état de consécration.
+T49,212229,court,GPT 6.2 Sol medium,B,2,2,2,0,"Le lieu du sacrifice est précisé dans la définition, mais reste implicite dans le passage.",0,Offrande sacrificielle et maintien ou sortie de l’état de consécration.
+T49,212229,court,GPT 6.2 Sol medium,G,2,2,2,0,"Le lieu du sacrifice est précisé dans la définition, mais reste implicite dans le passage.",0,Offrande sacrificielle et maintien ou sortie de l’état de consécration.
+T49,212229,court,GPT 6.2 Sol medium,H,2,2,2,0,"Le lieu du sacrifice est précisé dans la définition, mais reste implicite dans le passage.",0,Offrande sacrificielle et maintien ou sortie de l’état de consécration.
+T49,212229,court,DeepSeek V4.1 Flash,A,1,0,0,0,,0,Offrande sacrificielle et maintien ou sortie de l’état de consécration.
+T49,212229,court,DeepSeek V4.1 Flash,B,2,4,4,0,,0,Offrande sacrificielle et maintien ou sortie de l’état de consécration.
+T49,212229,court,DeepSeek V4.1 Flash,G,2,2,2,0,,0,Offrande sacrificielle et maintien ou sortie de l’état de consécration.
+T49,212229,court,DeepSeek V4.1 Flash,H,2,2,2,0,,0,Offrande sacrificielle et maintien ou sortie de l’état de consécration.
+T49,212229,court,Gemma 4 31B,A,1,0,0,0,,0,Offrande sacrificielle et maintien ou sortie de l’état de consécration.
+T49,212229,court,Gemma 4 31B,B,2,4,4,0,,0,Offrande sacrificielle et maintien ou sortie de l’état de consécration.
+T49,212229,court,Gemma 4 31B,G,1,4,4,0,,0,Offrande sacrificielle et maintien ou sortie de l’état de consécration.
+T49,212229,court,Gemma 4 31B,H,2,2,2,0,,0,Offrande sacrificielle et maintien ou sortie de l’état de consécration.
+T50,112563,titre,GPT 6.2 Sol medium,A,2,0,0,0,,0,Évocation d’Allah en état d’impureté majeure ou dans d’autres états.
+T50,112563,titre,GPT 6.2 Sol medium,B,1,1,1,0,Le titre reprend les causes physiologiques de la glose sur l’impureté majeure.,0,Évocation d’Allah en état d’impureté majeure ou dans d’autres états.
+T50,112563,titre,GPT 6.2 Sol medium,G,1,1,1,0,Le titre reprend les causes physiologiques de la glose sur l’impureté majeure.,0,Évocation d’Allah en état d’impureté majeure ou dans d’autres états.
+T50,112563,titre,GPT 6.2 Sol medium,H,1,1,1,0,Le titre reprend les causes physiologiques de la glose sur l’impureté majeure.,0,Évocation d’Allah en état d’impureté majeure ou dans d’autres états.
+T50,112563,titre,DeepSeek V4.1 Flash,A,2,0,0,0,,0,Évocation d’Allah en état d’impureté majeure ou dans d’autres états.
+T50,112563,titre,DeepSeek V4.1 Flash,B,2,3,1,0,,0,Évocation d’Allah en état d’impureté majeure ou dans d’autres états.
+T50,112563,titre,DeepSeek V4.1 Flash,G,2,1,1,0,,0,Évocation d’Allah en état d’impureté majeure ou dans d’autres états.
+T50,112563,titre,DeepSeek V4.1 Flash,H,2,1,1,0,,0,Évocation d’Allah en état d’impureté majeure ou dans d’autres états.
+T50,112563,titre,Gemma 4 31B,A,2,0,0,0,,0,Évocation d’Allah en état d’impureté majeure ou dans d’autres états.
+T50,112563,titre,Gemma 4 31B,B,2,5,1,0,,0,Évocation d’Allah en état d’impureté majeure ou dans d’autres états.
+T50,112563,titre,Gemma 4 31B,G,2,2,1,0,,0,Évocation d’Allah en état d’impureté majeure ou dans d’autres états.
+T50,112563,titre,Gemma 4 31B,H,2,1,1,0,,0,Évocation d’Allah en état d’impureté majeure ou dans d’autres états.

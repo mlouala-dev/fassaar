@@ -15,10 +15,10 @@ from PyQt6.QtWidgets import (
     QPlainTextEdit, QVBoxLayout,
 )
 
-from .. import fassaar_jobs as jobs
-from ..config import Config
-from ..fassaar_project import edited_translations, read_project, write_project
-from .fassaar_dialogs import (
+from fassaar import fassaar_jobs as jobs
+from fassaar.config import Config
+from fassaar.fassaar_project import edited_translations, read_project, write_project
+from fassaar.widgets.fassaar_dialogs import (
     FassaarOptionsDialog, export_report, export_reports, load_report, open_saved_html,
 )
 
@@ -104,6 +104,7 @@ class MainWindow(QMainWindow):
         lexicons = self.menuBar().addMenu('&Lexicons')
         action(lexicons, 'List installed sources…', self.listLexicons)
         action(lexicons, 'Lookup options…', self.editOptions)
+        action(lexicons, 'Setup and indexes…', self.configureIndexes)
         action(lexicons, 'Rebuild search index', self.rebuildIndex)
 
         reports = self.menuBar().addMenu('&Reports')
@@ -205,7 +206,7 @@ class MainWindow(QMainWindow):
         configured = Config.General.get('finetune_db')
         path = Path(configured) if configured else None
         if path is None or not path.is_file():
-            legacy = Path(Config.getLocalPath('..', 'finetune.db'))
+            legacy = Path(Config.getLocalPath('finetune.db'))
             path = legacy if legacy.is_file() else Path(Config.getAppDataPath('finetune.db'))
         with closing(sqlite3.connect(path)) as connection, connection:
             connection.execute('CREATE TABLE IF NOT EXISTS finetune (id INTEGER PRIMARY KEY, arabic TEXT UNIQUE, latin TEXT)')
@@ -294,6 +295,9 @@ class MainWindow(QMainWindow):
         if accepted != QDialog.DialogCode.Accepted:
             return
         self.options = dialog.options()
+        self.saveOptions()
+
+    def saveOptions(self):
         defaults = jobs.default_options()
         overrides = {key: value for key, value in self.options.items() if value != defaults.get(key)}
         self.preferences.setValue('translation/options', json.dumps(overrides, ensure_ascii=False))
@@ -471,6 +475,40 @@ class MainWindow(QMainWindow):
             lambda _: jobs.list_lexicons(self.options), status='Reading lexicon sources…',
             on_value=lambda value: self.displayText('Lexicon sources', '\n'.join(f'{row["slug"]} · {row["name"]}' for row in value)),
         )
+
+    def configureIndexes(self):
+        from fassaar.widgets.fassaar_setup import Setup
+        from fassaar_engine.indexes import build_local
+        from fassaar_engine.report_v2.frequency import default_path
+        from fassaar_engine import DEFAULT_INDEX, DEFAULT_LEXICON
+
+        dialog = Setup(self.options, self)
+        if not dialog.exec():
+            return
+        level, device, screening, model = dialog.selection()
+        self.preferences.setValue("setup/edition3", True)
+        self.options.update(screen_provider=screening, screen_model=model)
+        self.saveOptions()
+        if level == "later":
+            return
+
+        def build(task):
+            notify = task.status.emit
+            build_local(level if level != "semantic" else "morphology", notify)
+            if level == "semantic":
+                from fassaar_engine.semantic_setup import shortlist
+                shortlist(device, notify)
+
+        def ready(_):
+            if Path(self.options["lexicon_db"]) == DEFAULT_LEXICON:
+                self.options.update(lexicon_index=str(DEFAULT_INDEX), frequency_list=str(default_path()),
+                                    semantic_mode="auto" if level == "semantic" else "off")
+                self.saveOptions()
+                self.status("Index setup completed.")
+            else:
+                self.status("Bundled indexes ready. Your custom dictionary is still selected.")
+
+        self.startTask(build, status="Building local indexes…", on_value=ready)
 
     def rebuildIndex(self):
         self.startTask(

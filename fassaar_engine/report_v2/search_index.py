@@ -11,23 +11,28 @@ import hashlib
 import json
 import os
 from pathlib import Path
+from .. import _cache_directory
 import re
 import sqlite3
 import tempfile
 import unicodedata
 from collections import Counter
 
-from .. import DEFAULT_INDEX
 from .analysis import normalize_form, token_spans
+from .definition_text import complete_definition, starts_entry
 
 
 INDEX_VERSION = "fassaar.search-index/5"
 NORMALIZATION_VERSION = "nfkc-hamza-preserving/1"
-EXTRACTOR_VERSION = "explicit-relations/4"
+EXTRACTOR_VERSION = "explicit-relations/8"
+# Lisan prints these source attributions in the same style as noun glosses.
+LISAN_ATTRIBUTIONS = frozenset({
+    "جوهري", "تهذيب", "أزهري", "ليث", "أصمعي", "فراء", "كسائي", "لحياني", "صحاح", "محكم", "زجاج", "معنى", "حديث",
+})
 _ARABIC = r"[\u0621-\u063A\u0641-\u065F\u066E-\u06D3\u0670]"
 _FORM = re.compile(_ARABIC + r"{2,60}")
 _PLURAL = re.compile(r"\bplural\s+(?!of\b)(?P<form>" + _ARABIC + r"{2,60})", re.I)
-_GLOSS_LABEL = re.compile(r"(?:\A|[،؛.]\s*)(?P<label>" + _ARABIC + r"{2,60})\s*[:：]\s*")
+_GLOSS_LABEL = re.compile(r"(?:\A|[،؛.\r\n]\s*)(?P<label>" + _ARABIC + r"{2,60})[ \t]*[:：][ \t]*")
 _RELATION_FUNCTION_WORDS = frozenset({"من","في","عن","على","إلى","مع","بين","أن","بأن","لا","لم","ليس","هو","هي"})
 
 
@@ -35,17 +40,22 @@ def fold_form(text: str) -> str:
     return normalize_form(text).translate(str.maketrans("أإآٱ", "اااا"))
 
 
-def inline_gloss_spans(definition: str, headword: str) -> list[dict]:
+def inline_gloss_spans(definition: str, headword: str, *, lexicon_slug: str = "") -> list[dict]:
     """Recognize narrow authorial colon glosses; keep original offsets/roles."""
+    # Taj's parenthesized labels, source attributions and page continuations
+    # are resolved during import. A second split can expose partial glosses.
+    if lexicon_slug == "taj-al-arus":
+        return []
     result = []
     head = normalize_form(headword)
     # Find labels independently: a rejected reporting label such as ويقال:
     # must not greedily consume later, valid nominal definitions in the unit.
-    labels = list(_GLOSS_LABEL.finditer(definition))
+    labels = [match for match in _GLOSS_LABEL.finditer(definition)
+              if match[0][0] not in "\r\n" or starts_entry(match.group("label") + ":")]
     for number,match in enumerate(labels):
         body_start = match.end()
         body_end = labels[number+1].start() if number+1 < len(labels) else len(definition)
-        boundary = re.search(r"[\n؛]",definition[body_start:body_end])
+        boundary = re.search(r"؛|\r?\n[ \t]*\r?\n", definition[body_start:body_end])
         if boundary:
             body_end = body_start+boundary.start()
         if len(definition[body_start:body_end].strip()) < 2:
@@ -54,6 +64,8 @@ def inline_gloss_spans(definition: str, headword: str) -> list[dict]:
         if label.startswith("وال"):
             label = label[1:]
         bare = label[2:] if label.startswith("ال") else label
+        if lexicon_slug == "lisan-al-arab" and bare in LISAN_ATTRIBUTIONS:
+            continue
         if bare in {"قال", "قوله", "تعالى", "حديث", "الحديث", "فيه", "ومنه"}:
             continue
         # A definite nominal label or the actual entry heading must introduce
@@ -253,6 +265,8 @@ def _build(connection: sqlite3.Connection, source: Path, identity: dict) -> dict
         units = {}
         if "source_sense_units" in objects:
             units = {row["sense_id"]: dict(row) for row in source_connection.execute("SELECT * FROM source_sense_units")}
+        articles = (dict(source_connection.execute("SELECT id,article_text FROM book_articles"))
+                    if units and "book_articles" in objects else {})
         meaning_count = alias_count = 0
         alias_rejection_counts = Counter()
         for row in source_connection.execute(
@@ -262,8 +276,13 @@ def _build(connection: sqlite3.Connection, source: Path, identity: dict) -> dict
             unit = units.get(row["sense_id"])
             role = ("explicit_word_definition" if unit and unit["unit_kind"] == "explicit_word_definition"
                     else "source_context" if unit else "original_lexicon_definition")
-            definition = row["meaning_text"]
-            spans = inline_gloss_spans(definition, entry["headword"]) if role == "source_context" else []
+            original = row["meaning_text"]
+            definition = complete_definition(original, articles.get(unit["article_id"], "")) if unit else original
+            spans = (inline_gloss_spans(definition, entry["headword"], lexicon_slug=entry["slug"])
+                     if role == "source_context" else [])
+            # A continuation can finish this gloss but cannot supply a new
+            # lookup label or alias for the original row.
+            spans = [span for span in spans if span["start"] < len(original)]
             kind = ("lexical_definition" if role != "source_context" else
                     "verified_inline_gloss" if spans else "family_context")
             connection.execute("INSERT INTO meaning_records VALUES(?,?,?,?,?,?,?,?,?,?,?)", (
@@ -276,7 +295,7 @@ def _build(connection: sqlite3.Connection, source: Path, identity: dict) -> dict
             # Relations inside broad quoted paragraphs do not become aliases.
             if role != "source_context":
                 rejected_aliases = []
-                for alias in explicit_aliases(entry["headword"], definition,rejected=rejected_aliases):
+                for alias in explicit_aliases(entry["headword"], original,rejected=rejected_aliases):
                     connection.execute("INSERT INTO form_aliases VALUES(?,?,?,?,?,?,?,?)", (
                         alias["form"],row["entry_id"],row["id"],alias["alias_type"],
                         alias["confidence"],alias["rule"],alias["start"],alias["end"]))
@@ -315,7 +334,8 @@ def _build(connection: sqlite3.Connection, source: Path, identity: dict) -> dict
 def open_search_index(source_path: Path, index_path: Path | None = None,
                       *, rebuild: bool = False):
     source = Path(source_path).resolve(strict=True)
-    destination = (Path(index_path) if index_path else DEFAULT_INDEX).resolve()
+    destination = (Path(index_path) if index_path else
+                   _cache_directory() / "lexicon-search.sqlite").resolve()
     if destination == source:
         raise ValueError("The lexical index path must differ from the source database")
     identity = _identity(source)

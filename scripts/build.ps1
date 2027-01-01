@@ -1,15 +1,15 @@
 [CmdletBinding()]
-param([string]$Python = 'python')
+param([string]$Python = 'python', [ValidatePattern('^[a-zA-Z0-9_-]+$')][string]$OutputName = 'output')
 
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
 $configuration = Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot 'build.json') | ConvertFrom-Json
-$lexicon = Join-Path $root 'fassaar_engine/rsc/demo-lexicon.sqlite'
+$lexicon = Join-Path $root 'fassaar_engine/rsc/lexicon.sqlite'
 if (-not (Test-Path -LiteralPath $lexicon -PathType Leaf) -or (Get-Item -LiteralPath $lexicon).Length -lt 4096) {
-    throw 'The bundled demo lexicon is missing. Restore it from the checkout or regenerate it with examples/build_demo_lexicons.py.'
+    throw 'The SQLite lexicon is missing. Run git lfs pull --include="fassaar_engine/rsc/lexicon.sqlite".'
 }
 
-$output = Join-Path $root 'output'
+$output = Join-Path $root $OutputName
 $target = Join-Path $output 'Fassaar'
 $build = Join-Path $output '_build'
 $work = Join-Path $build 'work'

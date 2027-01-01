@@ -1,31 +1,19 @@
-# Fassaar report engine
+# Moteur Fassaar
 
-The engine retrieves Arabic dictionary entries from SQLite, prepares a translation prompt with lexical evidence, and writes linked HTML and JSON reports. It opens the lexicon in read-only mode and builds a separate local search index when needed.
+Adaptation autonome du moteur de Hujja. La base lexicale s’ouvre en lecture seule. La recherche et les autres index sont stockés sous %LOCALAPPDATA%/Fassaar/.cache sur Windows. Les projets existants et les données de l’utilisateur restent séparés de cette base.
 
-## Offline preview
+[Guide de démarrage](../README.md) · [Benchmarks](../BENCHMARKS.md) · [Working demo — Hujja](https://hujja.app/)
 
-Run these commands from the repository root after installing the package.
+## Commandes depuis la racine du dépôt
 
-```powershell
+~~~powershell
+python -m fassaar_engine.translate_report --help
 python -m fassaar_engine.translate_report --list-lexicons
-python -m fassaar_engine.translate_report --file examples/demo.ar.txt --prepare-only --html fassaar-report.html --json fassaar-report.json
-```
+python -m fassaar_engine.translate_report --provider codex --text 'كتاب العتق والولاء' --prepare-only --html apercu.html
+python -m unittest discover -s fassaar_engine/tests -t .
+python -m unittest discover -s tests
+~~~
 
-The preview shows the selected definitions and model prompt using the bundled seven-entry sample lexicon. Regenerate the sample assets with `python examples/build_demo_lexicons.py`.
+Le mode aperçu n’appelle aucun modèle de traduction ou de présélection. Pour une traduction, --screen-provider accepte off, ollama_local, ollama_cloud ou openai et --screen-model sélectionne le modèle. --semantic-mode accepte off, cache ou auto. La construction des voisins avec les poids locaux de BGE-M3 et le modèle Nemotron installé est accessible dans l’assistant de l’application.
 
-## Configuration and lexicons
-
-- Use `--config` to load a different YAML file. For translation, choose an available model with `--model`. Set `OLLAMA_HOST` for a custom Ollama server or use `--provider openai` with `OPENAI_API_KEY` set in the environment.
-- Use `--lexicon-db` with a compatible SQLite dictionary you are authorized to use. It needs Fassaar's multi-lexicon schema for lexicons, roots, entries, senses, meanings, and reference tables. The demo generator contains an example schema. Set `--frequency-list` to customize prioritization with a UTF-8 list of words ordered from most to least frequent.
-- Use `--lexicon-index` to keep a separate cache for a particular dictionary. On Windows the default cache lives under `%LOCALAPPDATA%/Fassaar/.cache/`.
-- Use `--stem` to add optional Farasa hints. This requires Java and `farasapy`.
-
-Use `python -m fassaar_engine.translate_report --help` for the full list of options.
-
-## Tests
-
-```powershell
-python -m unittest discover -s fassaar_engine/tests -p "test_report*.py"
-```
-
-The existing narrator-honorific retrieval test currently fails because retrieval admits the extra reference `m-121`.
+La recherche des citations coraniques utilise les textes arabes verbatim de [Tanzil](https://tanzil.net/). Les fichiers simple-clean.txt et uthmani.txt conservent leurs notices originales. La distribution publique détecte les versets en arabe sans embarquer les traductions de Tanzil. Voir les [attributions](../SOURCES.md).

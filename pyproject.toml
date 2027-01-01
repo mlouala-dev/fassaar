@@ -4,10 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fassaar"
-version = "0.1.0"
+version = "0.2.0"
 description = "A lexicon-assisted Arabic translation editor and report engine"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = [
     "PyQt6>=6.5",
     "PyYAML>=6.0",
@@ -29,4 +29,4 @@ namespaces = false
 [tool.setuptools.package-data]
 fassaar = ["config.yml"]
 "fassaar.rsc" = ["freqlist.txt", "lexicon.json", "*.ico", "*.png"]
-fassaar_engine = ["config.yml", "rsc/demo-lexicon.sqlite", "rsc/freqlist.txt"]
+fassaar_engine = ["config.yml", "rsc/*.sqlite", "rsc/*.gz", "rsc/*.json", "rsc/quran/*.txt", "rsc/freqlist.txt"]

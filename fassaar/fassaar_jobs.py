@@ -1,7 +1,7 @@
 """Desktop adapter for the standalone Fassaar report engine."""
 
 from collections import deque
-from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
+from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, ThreadPoolExecutor, wait
 from contextlib import ExitStack, closing
 import multiprocessing
 from multiprocessing.util import Finalize
@@ -16,17 +16,18 @@ from fassaar_engine.report_v2.search_index import open_search_index
 
 
 _TEXT_OPTIONS = (
+    "screen_provider", "screen_model", "semantic_mode", "codex_path",
     "lang", "provider", "model", "thinking", "definitions_provider",
     "definitions_model", "definitions_thinking", "output_format", "json_mode",
 )
 _PROVIDER_OPTIONS = ("provider", "definitions_provider")
 _PATH_OPTIONS = ("config", "lexicon_db", "lexicon_index", "frequency_list")
 _LIST_OPTIONS = ("lexicons", "lemma")
-_FLAG_OPTIONS = ("stem", "strict_citations", "showcase", "referenced_only", "translate_definitions")
+_FLAG_OPTIONS = ("codex_fast", "stem", "strict_citations", "showcase", "referenced_only", "translate_definitions")
 _NUMBER_OPTIONS = {
     "reference_depth": 0, "max_meanings": 0, "meanings_per_term": 1,
     "max_prompt_chars": 1, "max_output_tokens": 1, "context_size": 1,
-    "timeout": 1, "workers": 1,
+    "timeout": 1, "workers": 1, "batch_size": 1, "codex_batch_chars": 1,
 }
 _OPTIONAL_NUMBERS = ("timeout", "context_size")
 _PROTECTED_KEYS = {"authorization", "api_key", "apikey", "password", "access_token", "token", "secret"}
@@ -44,8 +45,8 @@ def _options_from(defaults):
     result.update({name: str(getattr(defaults, name)) for name in _PATH_OPTIONS})
     result.update({name: list(getattr(defaults, name) or []) for name in _LIST_OPTIONS})
     result.update({name: getattr(defaults, name) for name in _FLAG_OPTIONS})
-    result.update({name: getattr(defaults, name) for name in _NUMBER_OPTIONS if name != "workers"})
-    result.update(output_format="text", workers=4)
+    result.update({name: getattr(defaults, name) for name in _NUMBER_OPTIONS if name not in ("workers", "batch_size")})
+    result.update(output_format="text", workers=4, batch_size=1)
     return result
 
 
@@ -81,6 +82,20 @@ def arguments(options, *, rules=None, prepare_only=False):
         if type(value) is not int or value < minimum:
             raise ValueError(f"{name} must be an integer of at least {minimum}.")
         setattr(args, name, value)
+    if args.screen_provider not in ("off", "ollama_local", "ollama_cloud", "openai"):
+        raise ValueError("Invalid screening provider")
+    if args.screen_provider != "off" and not args.screen_model:
+        raise ValueError("Choose a model to screen definitions.")
+    if args.screen_provider == "ollama_local" and args.screen_model.lower().endswith((":cloud", "-cloud")):
+        raise ValueError("Choose an installed local screening model.")
+    if args.semantic_mode not in ("off", "cache", "auto"):
+        raise ValueError("Invalid semantic mode")
+    if args.batch_size > 64:
+        raise ValueError("Select 1–64 passages per request.")
+    if args.batch_size > 1 and args.output_format != "text":
+        raise ValueError("Use inline text for grouped translations or set the batch size to 1.")
+    if not args.codex_path:
+        args.codex_path = "codex"
     if args.workers > 61:
         raise ValueError("The number of worker processes must be between 1 and 61.")
     if args.output_format not in ("text", "json") or args.json_mode not in ("auto", "schema", "prompt"):
@@ -92,8 +107,8 @@ def arguments(options, *, rules=None, prepare_only=False):
         if provider is None:
             continue
         provider = provider.lower()
-        if provider not in ("ollama", "openai", "chatgpt"):
-            raise ValueError("Choose Ollama or OpenAI as the model provider.")
+        if provider not in ("ollama", "ollama_local", "ollama_cloud", "openai", "chatgpt", "codex"):
+            raise ValueError("Choose Ollama, OpenAI or Codex as the model provider.")
         setattr(args, name, provider)
     if args.lexicon_index in (args.lexicon_db, args.config, args.frequency_list):
         raise ValueError("Choose a search index path separate from the lexicon, configuration, and frequency list.")
@@ -169,7 +184,7 @@ def public_config(options):
         result["definition_translation_settings"] = engine.public_settings(definitions)
     result.update({name: str(getattr(args, name)) for name in _PATH_OPTIONS})
     result.update({name: getattr(args, name) for name in (*_LIST_OPTIONS, *_FLAG_OPTIONS)})
-    result.update({name: getattr(args, name) for name in ("workers", "reference_depth", "max_meanings",
+    result.update({name: getattr(args, name) for name in ("workers", "batch_size", "screen_provider", "screen_model", "semantic_mode", "reference_depth", "max_meanings",
                                                           "meanings_per_term", "max_prompt_chars")})
     return _redact_config(result, (settings.get("api_key"), definitions.get("api_key")))
 
@@ -182,23 +197,27 @@ def _generate(args, settings, definitions, text, lookup):
     secrets = (settings.get("api_key"), definitions.get("api_key"))
     try:
         report = engine.generate_report(args, text, settings=settings, catalogue_retriever=lookup.retrieve)
-        report["warnings"] = [_redact_text(warning, secrets) for warning in report["warnings"]]
-        for key in ("settings", "definition_translation_settings"):
-            if key in report:
-                report[key] = _redact_config(report[key], secrets)
-        prompts = [report["prompt"]]
-        for definition in report["definition_translations"]:
-            if definition.get("error"):
-                definition["error"] = _redact_text(definition["error"], secrets)
-            if "prompt" in definition:
-                prompts.append(definition["prompt"])
-        for prompt in prompts:
-            payload = prompt.get("request", {}).get("payload", {})
-            if "options" in payload:
-                payload["options"] = _redact_config(payload["options"], secrets)
-        return report, None
+        return _clean_report(report, secrets), None
     except Exception as error:
         return None, error_message(error, secrets=secrets)
+
+
+def _clean_report(report, secrets):
+    report["warnings"] = [_redact_text(warning, secrets) for warning in report["warnings"]]
+    for key in ("settings", "definition_translation_settings"):
+        if key in report:
+            report[key] = _redact_config(report[key], secrets)
+    prompts = [report["prompt"]]
+    for definition in report["definition_translations"]:
+        if definition.get("error"):
+            definition["error"] = _redact_text(definition["error"], secrets)
+        if "prompt" in definition:
+            prompts.append(definition["prompt"])
+    for prompt in prompts:
+        payload = prompt.get("request", {}).get("payload", {})
+        if "options" in payload:
+            payload["options"] = _redact_config(payload["options"], secrets)
+    return report
 
 
 def _initialize_worker(args, settings, definitions):
@@ -288,6 +307,10 @@ def run_jobs(jobs, options, *, rules, prepare_only, on_result, on_status, stop_e
         _fail_remaining(jobs, on_result, error_message(error), stop_event)
         return
 
+    if len(jobs) > 1 and not prepare_only:
+        on_status(execution_status)
+        _run_batches(jobs, args, settings, definitions, on_result, stop_event)
+        return
     if len(jobs) > 1:
         on_status(execution_status)
         _run_parallel(jobs, args, settings, definitions, on_result, stop_event)
@@ -303,3 +326,69 @@ def run_jobs(jobs, options, *, rules, prepare_only, on_result, on_status, stop_e
     except Exception as exception:
         report, error = None, error_message(exception)
     on_result(identifier, report, error)
+
+
+def _run_batches(jobs, args, settings, definitions, on_result, stop):
+    """Bound preparation to one extra batch per translator. Emit callbacks on the owner thread."""
+    from fassaar_engine.report_v2 import codex
+
+    secrets = (settings.get("api_key"), definitions.get("api_key"))
+    width = min(args.workers, (len(jobs) + args.batch_size - 1) // args.batch_size)
+
+    def prepare(chunk):
+        ready, failed = [], []
+        with _open_lookup(args) as lookup:
+            for ident, text in chunk:
+                if stop.is_set():
+                    break
+                try:
+                    pending = engine.generate_report(args, text, settings=settings,
+                                                     catalogue_retriever=lookup.retrieve, defer=True)
+                    ready.append((ident, pending))
+                except Exception as exc:
+                    failed.append((ident, exc))
+        return ready, failed
+
+    def translate(ready):
+        if stop.is_set():
+            return []
+        ids, pending = zip(*ready)
+        if len(ready) == 1:
+            item = pending[0]
+            response = engine.generate(settings, item.messages,
+                                       engine.RESPONSE_SCHEMA if args.output_format == "json" else None)
+            return [(ids[0], item.finish(response))]
+        transport = dict(settings, codex_batch_chars=args.codex_batch_chars)
+        return list(zip(ids, codex.translate(transport, pending), strict=True))
+
+    def emit(ident, value):
+        if isinstance(value, Exception):
+            on_result(ident, None, error_message(value, secrets=secrets))
+        else:
+            on_result(ident, _clean_report(value, secrets), None)
+
+    with ThreadPoolExecutor(width) as prep, ThreadPoolExecutor(width) as translations:
+        pending = {}
+        while pending or (jobs and not stop.is_set()):
+            while jobs and len(pending) < 2 * width and not stop.is_set():
+                chunk = [jobs.popleft() for _ in range(min(args.batch_size, len(jobs)))]
+                pending[prep.submit(prepare, chunk)] = (True, chunk)
+            if not pending:
+                break
+            for future in wait(pending, return_when=FIRST_COMPLETED).done:
+                preparing, chunk = pending.pop(future)
+                try:
+                    result = future.result()
+                except Exception as exc:
+                    for ident, _ in chunk:
+                        emit(ident, exc)
+                    continue
+                if preparing:
+                    ready, failures = result
+                    for ident, error in failures:
+                        emit(ident, error)
+                    if ready and not stop.is_set():
+                        pending[translations.submit(translate, ready)] = (False, ready)
+                else:
+                    for ident, report in result:
+                        emit(ident, report)

@@ -3,3 +3,5 @@
 *.png binary
 *.ico binary
 *.sqlite binary
+
+fassaar_engine/rsc/lexicon.sqlite filter=lfs diff=lfs merge=lfs -text

@@ -114,7 +114,7 @@ class ReportProviderTests(unittest.TestCase):
         self.config["OpenAI"]["api_key"] = ""
         with self.assertRaisesRegex(ValueError, "OPENAI_API_KEY"):
             self.settings(provider="openai")
-        os.environ["OLLAMA_HOST"] = "http://fixture-user:fixture-password@ollama.invalid"
+        os.environ["OLLAMA_HOST"] = "http://user:secret@ollama.test"
         with self.assertRaisesRegex(ValueError, "without credentials"):
             self.settings()
         self.assertEqual(self.requests, [])

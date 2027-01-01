@@ -28,6 +28,25 @@ def _data_block(text):
     return fence + "text\n" + text + ("" if text.endswith("\n") else "\n") + fence + "\n\n"
 
 
+def _render_quran(groups):
+    parts = ["Quran references:\n\n"]
+    for number, group in enumerate(groups, 1):
+        parts.append(f"Quotation {number}:\n")
+        for segment in group["segments"]:
+            parts.append(f"Quoted Arabic [{segment['start']}:{segment['end']}]:\n"
+                         + _data_block(segment["text"]))
+        for verse in group["verses"]:
+            kind = "complete verse" if verse["complete"] else "excerpt"
+            if verse.get("surah_title"):
+                parts.append(f"Surah title: {_inline(verse['surah_title'])}\n")
+            parts.append(f"Quran {verse['surah']}:{verse['ayah']} ({kind}), original verse:\n"
+                         + _data_block(verse["arabic"]))
+            if verse.get("translation"):
+                parts.append(f"Translation ({_inline(verse['translator'])}, {verse['edition']}):\n"
+                             + _data_block(verse["translation"]))
+    return "".join(parts)
+
+
 def render_translation_header(projection, *, source_prompt=None):
     """Fixed source-first envelope; lexical entries have independent costs."""
     if source_prompt is None:
@@ -36,6 +55,8 @@ def render_translation_header(projection, *, source_prompt=None):
                          + _data_block(projection.get("source_text", "")))
     else:
         source_prompt = source_prompt.rstrip() + "\n\n"
+    if projection.get("quran"):
+        source_prompt += _render_quran(projection["quran"])
     return source_prompt + "Optional lexicon references (use only when relevant):\n\n"
 
 
@@ -45,7 +66,7 @@ _ROLE_LABELS = {"lexical_definition": "lexical definition",
                 "family_context": "related source context"}
 
 
-def render_lexical_entry(reference, meaning, owners, *, include_term_ids=True):
+def lexical_wording(reference, meaning, owners, *, include_term_ids=True):
     """A complete meaning with adjacent source wording, not a routing graph."""
     groups = {}
     for term in owners:
@@ -69,16 +90,21 @@ def render_lexical_entry(reference, meaning, owners, *, include_term_ids=True):
         if qualifications:
             label += " (" + "; ".join(qualifications) + ")"
         wording.append(label)
+    return "; ".join(wording)
+
+
+def render_lexical_entry(reference, meaning, owners, *, include_term_ids=True):
+    wording = lexical_wording(reference, meaning, owners, include_term_ids=include_term_ids)
     result = ("[" + reference + "] " + _inline(meaning.get("source", "")) + " | "
               + _inline(meaning.get("headword", "")) + " | "
-              + _ROLE_LABELS.get(meaning.get("role"), _inline(meaning.get("role", ""))) + "\n")
+              + _ROLE_LABELS.get(meaning.get("role"), _inline(meaning.get("role", "")))
+              + (" | explained passage: use the gloss for context only, keep commentary out of the translation"
+                 if meaning.get("explained_quote") else "") + "\n")
     if wording:
-        result += "Source wording: " + "; ".join(wording) + "\n"
+        result += "Source wording: " + wording + "\n"
     if meaning.get("qualifier_ids"):
         result += "Qualifiers: " + ", ".join(meaning["qualifier_ids"]) + "\n"
-    # A verified inline gloss already occurs in the full unchanged definition;
-    # repeating its extracted slice would duplicate the same lexical content.
-    return result + _data_block(meaning.get("definition", ""))
+    return result + _data_block(meaning.get("excerpt", meaning.get("definition", "")))
 
 
 def render_qualifier_entry(identifier, qualifier):
@@ -178,6 +204,10 @@ def build_translation_input(text, language, catalogue, rules=""):
             "role": evidence_kind(block),
             "definition": block.get("definition", ""),
         }
+        if reference in catalogue.get("prompt_excerpts", {}):
+            meaning["excerpt"] = catalogue["prompt_excerpts"][reference]
+            if block.get("explained_quote") and meaning["excerpt"]:
+                meaning["explained_quote"] = True
         if meaning["role"] == "verified_inline_gloss":
             glosses = []
             for span in block.get("support_spans", []):

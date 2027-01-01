@@ -33,13 +33,87 @@ def catalogue(blocks, terms=None):
 
 class SelectionTests(unittest.TestCase):
     def setUp(self):
+        cache = patch.dict("os.environ", FASSAAR_PRESELECTION_CACHE="off")
+        cache.start()
+        self.addCleanup(cache.stop)
         self.directory = tempfile.TemporaryDirectory()
         self.addCleanup(self.directory.cleanup)
         self.frequency = Path(self.directory.name) / "frequency.txt"
         self.frequency.write_text("شائع\nمعروف\nنادر\nشَائِع\nأبا\nالأب\nالله\nله\n", encoding="utf-8")
 
     def fit(self, data, cap=1000000, max_meanings=0, text="شائع نادر مجهول", **kwargs):
-        return fit_catalogue(data, text, "english", "", self.frequency, cap, max_meanings, **kwargs)
+        return fit_catalogue(data, text, "english", "", self.frequency, cap, max_meanings, screen_settings=dict(provider="ollama", route="ollama_cloud", model="gemma4:31b"), **kwargs)
+
+    def test_screen_before_occurrence_cap(self):
+        data = catalogue([block(i, "نادر") for i in range(1, 8)],
+                         [("نادر", [f"m-{i}" for i in range(1, 8)])])
+        def choose(_, payload):
+            self.assertEqual(len(payload["references"]), 7)
+            return {r: [] if r in {"m-1", "m-2", "m-3"} else ["1"]
+                    for r in payload["references"]}
+        with patch.dict("os.environ", OLLAMA_API_KEY="test"), patch(
+                "fassaar_engine.report_v2.preselection._decide", side_effect=choose):
+            kept, _, _ = self.fit(data, preselection={"type": "bab"})
+        self.assertEqual(kept["supplied_references"], ["m-4", "m-5", "m-6"])
+
+    def test_named_family_explanation(self):
+        from fassaar_engine.report_v2.lexicon import _family_explanation
+        for excerpt in ("«نهى عن القزع» هو أن يحلق بعض رأسه", "القَزَعُ: أن يحلق بعض الرأس"):
+            span = _family_explanation(excerpt, "قزع")
+            self.assertIn("يحلق", excerpt[span["start"]:span["end"]])
+        self.assertIsNone(_family_explanation("مر ذكر القزع في الكتاب", "قزع"))
+        self.assertIsNone(_family_explanation("المقزع هو كذا", "قزع"))
+
+    def test_vowels_and_alias_ranking(self):
+        from fassaar_engine.report_v2.analysis import vowel_agreement
+        self.assertEqual(vowel_agreement("الْخُلْعِ", "خُلْعٌ"), 2)
+        self.assertEqual(vowel_agreement("الخلع", "خُلْعٌ"), 0)
+        self.assertLess(vowel_agreement("الْخُلْعِ", "خِلَعٌ"), 0)
+        self.assertGreater(vowel_agreement("السَّلَمِ", "سَلَمٌ"), 0)
+        data = catalogue([block(1, "خِلْعَةٌ"), block(2, "خُلْعٌ")],
+                         [("الْخُلْعِ", ["m-1", "m-2"])])
+        alias, exact = data["matches"][0]["candidates"]
+        alias.update(match_type="explicit_plural", alias_support={"meaning_id": 1})
+        exact.update(match_type="article_variant", direct_headword=True, vowel_agreement=2)
+        kept, _, _ = self.fit(data, text="الْخُلْعِ", meanings_per_term=1)
+        self.assertEqual(kept["supplied_references"], ["m-2"])
+
+    def test_context_filter_before_limits(self):
+        data = catalogue([block(1, "شائع"), block(2, "نادر")])
+        context = {"kitab": "كتاب الطلاق", "type": "bab"}
+        with patch.dict("os.environ", OLLAMA_API_KEY="test"), patch(
+                "fassaar_engine.report_v2.preselection._decide", return_value={"m-1":["1"], "m-2":[]}) as decide:
+            kept, msgs, _ = self.fit(data, max_meanings=1, preselection=context)
+        self.assertEqual(decide.call_args.args[1]["context"], context)
+        self.assertEqual(kept["supplied_references"], ["m-1"])
+        self.assertNotIn("m-2", msgs[1]["content"])
+        self.assertEqual(kept["selection"]["omission_reasons"]["m-2"], "context_mismatch")
+
+    def test_context_filter_off_empty_and_fallback(self):
+        data = catalogue([block(1, "نادر")])
+        with patch.dict("os.environ", OLLAMA_API_KEY="test"), patch(
+                "fassaar_engine.report_v2.preselection._decide", return_value={"m-1":[]}) as decide:
+            original = self.fit(data)[0]
+            decide.assert_not_called()
+            self.assertEqual(self.fit(data, preselection={})[0]["blocks"], [])
+            decide.side_effect = TimeoutError()
+            with self.assertWarns(UserWarning):
+                other = self.fit(data, preselection={})[0]
+            self.assertEqual(original["blocks"], other["blocks"])
+            self.assertEqual(other["selection"]["preselection"]["status"], "fallback")
+
+    def test_note_free_passage_preserves_original_gloss_and_prompt_budget(self):
+        gloss = "ولاء العتق"
+        data = catalogue([block(1, "الولاء", definition=gloss)])
+        selected, messages, size = self.fit(data, cap=5000, text="الولاء",
+                                           output_format="text", include_notes=False,
+                                           plain_passage=True)
+        self.assertIn("only the translated passage", messages[0]["content"])
+        self.assertIn("defining relationship", messages[0]["content"])
+        self.assertIn(gloss, messages[1]["content"])
+        self.assertEqual(selected["supplied_references"], ["m-1"])
+        self.assertEqual(size, prompt_char_count(messages, "text"))
+        self.assertLessEqual(size, 5000)
 
     def test_unknown_then_rare_then_common_and_input_unchanged(self):
         original = catalogue([block(1, "شائع"), block(2, "نادر"), block(3, "مجهول")])
@@ -54,19 +128,20 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(priority[1]["frequency_rank"], 3)
         self.assertEqual(priority[2]["frequency_rank"], 1)  # Earliest normalized duplicate wins.
 
-    def test_exact_budget_retains_rare_definition_whole(self):
+    def test_exact_budget_keeps_archival_definitions_and_shares_excerpts(self):
         data = catalogue([block(1, "شائع", definition="common " * 300),
                           block(2, "نادر", definition="original rare\n" * 300)])
         one, _, exact = self.fit(data, max_meanings=1)
         selected, messages, size = self.fit(data, cap=exact)
-        self.assertEqual([item["reference"] for item in selected["blocks"]], ["m-2"])
+        self.assertEqual([item["reference"] for item in selected["blocks"]], ["m-2", "m-1"])
         self.assertEqual(selected["blocks"][0]["definition"], data["blocks"][1]["definition"])
         self.assertLessEqual(size, exact)
         self.assertEqual(size, prompt_char_count(messages))
-        self.assertIn("شائع", selected["selection"]["omitted_words"])
-        self.assertEqual(selected["selection"]["omitted_references"], ["m-1"])
+        self.assertEqual(selected["selection"]["omitted_references"], [])
+        self.assertEqual(set(selected["prompt_excerpts"]), {"m-1", "m-2"})
+        self.assertNotIn(data["blocks"][1]["definition"], messages[1]["content"])
         self.assertEqual(selected["unmatched"], data["unmatched"])
-        self.assertEqual([item["term"] for item in selected["matches"]], ["نادر"])
+        self.assertEqual([item["term"] for item in selected["matches"]], ["شائع","نادر"])
 
     def test_explicit_cap_applies_after_priority_and_prunes_sources(self):
         data = catalogue([block(1, "شائع", "second"), block(2, "نادر"), block(3, "مجهول")])
@@ -75,14 +150,15 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual([source["slug"] for source in selected["sources"]], ["first"])
         self.assertEqual(selected["selection"]["omitted_meanings"], 1)
 
-    def test_oversized_rare_block_is_skipped_for_smaller_block(self):
+    def test_oversized_rare_block_can_fit_as_excerpt(self):
         small = block(2, "شائع", definition="small complete definition")
         _, _, small_size = self.fit(catalogue([small]))
         data = catalogue([block(1, "مجهول", definition="huge " * 30000), small])
         selected, _, size = self.fit(data, cap=small_size + 256, max_meanings=1)
-        self.assertEqual([item["reference"] for item in selected["blocks"]], ["m-2"])
+        self.assertEqual([item["reference"] for item in selected["blocks"]], ["m-1"])
+        self.assertTrue(selected["prompt_excerpts"]["m-1"].endswith("…"))
         self.assertLessEqual(size, small_size + 256)
-        self.assertIn("مجهول", selected["selection"]["omitted_words"])
+        self.assertIn("شائع", selected["selection"]["omitted_words"])
 
     def test_semantic_blocks_and_source_round_robin(self):
         blocks = [block(1, "نادر", role="source_context"), block(2, "نادر"),
@@ -133,7 +209,7 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual([item["reference"] for item in selected["blocks"]], ["m-2", "m-1"])
         rare_priority = selected["selection"]["word_priority"][0]
         self.assertEqual(rare_priority["origin"], "reference")
-        self.assertEqual(rare_priority["selected_meanings"], 2)
+        self.assertEqual(rare_priority["selected_meanings"], 1)
 
     def test_zero_definitions_are_valid_when_every_block_is_oversized(self):
         _, _, baseline = self.fit(catalogue([]))
@@ -155,13 +231,13 @@ class SelectionTests(unittest.TestCase):
             {"match_type": "fts_phrase", "references": ["m-81"]},
             {"match_type": "root_family_context", "references": ["m-82"]}])
         selected, messages, size = self.fit(data, cap=5000000)
-        self.assertEqual(selected["supplied_references"], ["m-1", "m-2", "m-3", "m-4", "m-81"])
+        self.assertEqual(selected["supplied_references"], ["m-1", "m-2", "m-3"])
         self.assertLess(size, 5000000)
-        self.assertEqual(len(build_translation_input("نادر", "english", selected)["meanings"]), 5)
+        self.assertEqual(len(build_translation_input("نادر", "english", selected)["meanings"]), 3)
         self.assertNotIn('"meaning_ids"', messages[-1]["content"])
-        self.assertEqual(selected["selection"]["omitted_meanings"], 77)
+        self.assertEqual(selected["selection"]["omitted_meanings"], 79)
         reduced, _, _ = self.fit(data, meanings_per_term=2)
-        self.assertEqual(reduced["supplied_references"], ["m-1", "m-2", "m-81"])
+        self.assertEqual(reduced["supplied_references"], ["m-1", "m-2"])
 
     def test_trusted_canonical_frequency_overrides_rare_surface(self):
         self.frequency.write_text("يقول\nنادر\nفيقول\nقول\nالله\nله\nوأبا\nأبا\nالأب\n", encoding="utf-8")
@@ -269,7 +345,7 @@ class SelectionTests(unittest.TestCase):
         data["matches"][0]["candidates"][0]["references"] = [item["reference"] for item in definitions]
         with patch("fassaar_engine.report_v2.selection.build_messages", wraps=build_messages) as build:
             selected, _, _ = self.fit(data, meanings_per_term=10)
-        self.assertEqual(len(selected["blocks"]), 10)
+        self.assertEqual(len(selected["blocks"]), 3)
         self.assertEqual(build.call_count, 2)  # empty baseline and final provider request
 
     def test_diagnostics_are_not_part_of_the_prompt_and_manifest_is_explicit(self):
@@ -303,11 +379,12 @@ class SelectionTests(unittest.TestCase):
         data = catalogue([common, rare])
         _, _, cap = self.fit(data, max_meanings=1, output_format="text")
         selected, messages, size = self.fit(data, cap=cap, output_format="text")
-        self.assertEqual(selected["supplied_references"], ["m-1"])
-        self.assertEqual(size, cap)
+        self.assertEqual(selected["supplied_references"], ["m-1","m-2"])
+        self.assertLessEqual(size, cap)
         self.assertEqual(size, sum(len(message["content"]) for message in messages))
         self.assertEqual(size, prompt_char_count(messages, output_format="text"))
-        self.assertIn(rare["definition"], messages[-1]["content"])
+        self.assertIn(selected["prompt_excerpts"]["m-1"], messages[-1]["content"])
+        self.assertEqual(selected["blocks"][0]["definition"], rare["definition"])
         self.assertLess(messages[-1]["content"].index("شائع نادر مجهول"),
                         messages[-1]["content"].index("[m-1]"))
         _, _, empty_size = self.fit(catalogue([]), output_format="text")

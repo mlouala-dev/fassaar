@@ -21,7 +21,9 @@ from fassaar_engine.report_v2.render import render_html
 from fassaar_engine.report_v2.replay import load_html_report, revalidate_report
 
 
-PROVIDERS = (("", "Configuration default"), ("ollama", "Ollama"), ("openai", "OpenAI"))
+PROVIDERS = (("", "Configuration default"), ("ollama_local", "Ollama · local"),
+             ("ollama_cloud", "Ollama Cloud"), ("openai", "OpenAI API"), ("codex", "Codex CLI"),
+             ("ollama", "Ollama · legacy host"))
 EFFORTS = (
     ("off", "Off"), ("on", "On"), ("none", "None"), ("minimal", "Minimal"),
     ("low", "Low"), ("medium", "Medium"), ("high", "High"),
@@ -37,7 +39,7 @@ class FassaarOptionsDialog(QDialog):
 
     def __init__(self, options, parent=None, *, lexicons=()):
         super().__init__(parent)
-        from ..fassaar_jobs import default_options
+        from fassaar.fassaar_jobs import default_options
 
         self.setWindowTitle("Fassaar Options")
         self.resize(690, 530)
@@ -48,7 +50,9 @@ class FassaarOptionsDialog(QDialog):
         self.tabs = QTabWidget()
         layout.addWidget(self.tabs)
 
+        self._execution_tab()
         self._provider_tab()
+        self.tabs.setCurrentIndex(1)
         self._lexicon_tab()
         self._limits_tab()
         self._report_tab()
@@ -105,6 +109,7 @@ class FassaarOptionsDialog(QDialog):
 
     def _number(self, form, label, name, low, high, special=None):
         widget = QSpinBox()
+        widget.setMinimumWidth(max(155, widget.fontMetrics().horizontalAdvance("0000000000") + 70))
         widget.setRange(low, high)
         if special:
             widget.setSpecialValueText(special)
@@ -132,6 +137,39 @@ class FassaarOptionsDialog(QDialog):
         layout.addWidget(field)
         layout.addWidget(browse)
         form.addRow(label, row)
+
+    def _execution_tab(self):
+        form = self._tab("Processing")
+        route = self._combo(form, "Definition screening", "screen_provider", (
+            ("off", "Off · lexical ranking only"), ("ollama_local", "Ollama · local"),
+            ("ollama_cloud", "Ollama Cloud"), ("openai", "OpenAI API")))
+        model = self._text(form, "Screening model", "screen_model", "gemma4:31b")
+        hint = QLabel()
+        hint.setWordWrap(True)
+        form.addRow(hint)
+
+        def refresh():
+            choice = route.currentData()
+            model.setEnabled(choice != "off")
+            hint.setText({
+                "off": "Screening is off. Translation uses the provider on the Models tab.",
+                "ollama_local": "Screening uses an installed model on 127.0.0.1:11434.",
+                "ollama_cloud": "Ollama Cloud receives the passage and candidate definitions.",
+                "openai": "OpenAI receives the passage and candidate definitions.",
+            }[choice])
+        route.currentIndexChanged.connect(refresh)
+        refresh()
+        self._combo(form, "Semantic deduplication", "semantic_mode", (
+            ("off", "Off"), ("cache", "Existing local decisions only"),
+            ("auto", "Local Nemotron on demand")))
+        self._number(form, "Passages per request", "batch_size", 1, 64)
+        self._number(form, "Batch character limit", "codex_batch_chars", 1, 2000000)
+        self._text(form, "Codex executable", "codex_path", "codex")
+        self._check(form, "Codex Fast", "codex_fast", "Request Fast mode (higher usage)")
+        note = QLabel("Grouped requests require text output. Each passage keeps its own citations. "
+                      "Choose one passage per request for JSON output.")
+        note.setWordWrap(True)
+        form.addRow(note)
 
     def _provider_tab(self):
         form = self._tab("Models")
@@ -161,15 +199,20 @@ class FassaarOptionsDialog(QDialog):
             ("definitions_thinking", definition_provider, "Inherit reasoning"),
         ):
             widget = self.fields[field]
-            allowed = {"ollama": OLLAMA_EFFORTS, "openai": OPENAI_EFFORTS}.get(selected_provider)
+            allowed = {"ollama": OLLAMA_EFFORTS, "ollama_local": OLLAMA_EFFORTS,
+                       "ollama_cloud": OLLAMA_EFFORTS, "openai": OPENAI_EFFORTS,
+                       "codex": {"low", "medium", "high", "xhigh"}}.get(selected_provider)
             choices = [("", inherit_label)]
             choices.extend((key, label) for key, label in EFFORTS if allowed is None or key in allowed)
             self._set_choices(widget, choices, widget.currentData())
         enabled = self.fields["translate_definitions"].isChecked()
         for name in ("definitions_provider", "definitions_model", "definitions_thinking"):
             self.fields[name].setEnabled(enabled)
+        for name in ("codex_path", "codex_fast"):
+            self.fields[name].setEnabled(provider in ("", "codex") or
+                                         (enabled and definition_provider == "codex"))
         if "context_size" in self.fields:
-            self.fields["context_size"].setEnabled(provider != "openai")
+            self.fields["context_size"].setEnabled(provider not in ("openai", "codex"))
 
     def _lexicon_tab(self):
         form = self._tab("Lexicons")
@@ -265,7 +308,7 @@ class FassaarOptionsDialog(QDialog):
         self._number(form, "Max output tokens", "max_output_tokens", 1, maximum)
         self._number(form, "Ollama context size", "context_size", 0, maximum, "Configuration default")
         self._number(form, "HTTP timeout (seconds)", "timeout", 0, maximum, "Configuration default")
-        self._number(form, "Parallel processes", "workers", 1, 61)
+        self._number(form, "Parallel tasks", "workers", 1, 61)
         self._update_efforts()
 
     def _report_tab(self):
@@ -306,7 +349,7 @@ class FassaarOptionsDialog(QDialog):
         return values
 
     def accept(self):
-        from ..fassaar_jobs import arguments
+        from fassaar.fassaar_jobs import arguments
 
         try:
             arguments(self.options(), prepare_only=True)

@@ -523,6 +523,9 @@ def main():
     app.processEvents()
     window = MinimalWindow() if minimal else AdvancedWindow()
     window.show()
+    if not window.preferences.value("setup/edition3", False, type=bool):
+        from PyQt6.QtCore import QTimer
+        QTimer.singleShot(0, window.configureIndexes)
     if paths:
         window.loadFSR(paths[0])
     splash.finish(window)
