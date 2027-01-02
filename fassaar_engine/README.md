@@ -1,19 +1,36 @@
-# Moteur Fassaar
+# Fassaar engine
 
-Adaptation autonome du moteur de Hujja. La base lexicale s’ouvre en lecture seule. La recherche et les autres index sont stockés sous %LOCALAPPDATA%/Fassaar/.cache sur Windows. Les projets existants et les données de l’utilisateur restent séparés de cette base.
+Fassaar adapts the Hujja translation engine for standalone use. It opens the dictionary database in read-only mode and keeps projects and user data separate. On Windows, it stores the search index and other indexes in `%LOCALAPPDATA%/Fassaar/.cache`.
 
-[Guide de démarrage](../README.md) · [Benchmarks](../BENCHMARKS.md) · [Working demo — Hujja](https://hujja.app/)
+[Getting started](../README.md) · [Benchmarks](../BENCHMARKS.md) · [Working demo — Hujja](https://hujja.app/)
 
-## Commandes depuis la racine du dépôt
+## Preview a translation prompt
+
+Run these commands from the repository root. The last command writes a preview to `preview.html` without calling a translation or screening model.
 
 ~~~powershell
 python -m fassaar_engine.translate_report --help
 python -m fassaar_engine.translate_report --list-lexicons
-python -m fassaar_engine.translate_report --provider codex --text 'كتاب العتق والولاء' --prepare-only --html apercu.html
+python -m fassaar_engine.translate_report --provider codex --text 'كتاب العتق والولاء' --prepare-only --html preview.html
+~~~
+
+## Translation options
+
+| Option | Purpose |
+| --- | --- |
+| `--screen-provider` | Select a provider to screen candidate definitions. Accepted values are `off`, `ollama_local`, `ollama_cloud`, and `openai`. |
+| `--screen-model` | Choose the screening model. |
+| `--semantic-mode` | Set semantic lookup to `off`, `cache`, or `auto`. |
+
+Use the desktop setup wizard to build the nearest-neighbor index with local BGE-M3 weights and the installed Nemotron model.
+
+## Run the tests
+
+~~~powershell
 python -m unittest discover -s fassaar_engine/tests -t .
 python -m unittest discover -s tests
 ~~~
 
-Le mode aperçu n’appelle aucun modèle de traduction ou de présélection. Pour une traduction, --screen-provider accepte off, ollama_local, ollama_cloud ou openai et --screen-model sélectionne le modèle. --semantic-mode accepte off, cache ou auto. La construction des voisins avec les poids locaux de BGE-M3 et le modèle Nemotron installé est accessible dans l’assistant de l’application.
+## Quranic quotations
 
-La recherche des citations coraniques utilise les textes arabes verbatim de [Tanzil](https://tanzil.net/). Les fichiers simple-clean.txt et uthmani.txt conservent leurs notices originales. La distribution publique détecte les versets en arabe sans embarquer les traductions de Tanzil. Voir les [attributions](../SOURCES.md).
+The engine matches quotations against the original Arabic texts from [Tanzil](https://tanzil.net/). Both `simple-clean.txt` and `uthmani.txt` retain their original notices. The public release detects Arabic verses without bundling Tanzil translations. See the [source credits](../SOURCES.md).

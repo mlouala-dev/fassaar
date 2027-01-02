@@ -26,9 +26,9 @@ python -m pip install -r standalone/requirements.txt
 cd standalone
 ```
 
-## Usage
+## Translate Arabic text
 
-```bash
+```powershell
 # simple translation (French is the default target language)
 python translate.py --text "السلام عليكم ورحمة الله وبركاته"
 
@@ -42,7 +42,7 @@ python translate.py --text "السلام عليكم" --thinking high
 python translate.py --file book.txt --lang french --out book-fr.txt
 
 # pipe input
-type document.txt | python translate.py --stdin --lang spanish
+Get-Content -Raw -Encoding UTF8 document.txt | python translate.py --stdin --lang spanish
 
 # show the collected lexicon definitions (JSON) alongside the translation
 python translate.py --text "الحمد لله رب العالمين" --show-collection
@@ -54,12 +54,12 @@ python translate.py --text "أعوذ بالله من الشيطان الرجيم
 ## Configuration
 
 All settings live in `config.yml` next to `translate.py` (same sections and
-keys as the original project: `LLM`, `General`). Any setting can be:
+keys as the original project: `LLM`, `General`). Use the following options to override the defaults.
 
-- replaced wholesale with another YAML file: `--config myconfig.yml`
-- overridden individually with `--set`:
+- Use `--config myconfig.yml` to load a different YAML file.
+- Use `--set` to override individual settings.
 
-```bash
+```powershell
 python translate.py --text "النص" --set LLM.temperature=0.1 --set LLM.max_reroll=1
 python translate.py --text "النص" --set General.target_language=english
 ```
@@ -68,7 +68,7 @@ Boolean, integer, and float values are automatically converted.
 
 Use `FASSAAR_STANDALONE_LEXICON` to point to a compatible JSON dictionary you are authorized to use. `FASSAAR_STANDALONE_FREQUENCY_LIST` accepts an optional UTF-8 stopword list with one word on each line. Keep external data outside the repository. The sample entries in `rsc/lexicon.json` document the expected JSON structure.
 
-## Important CLI flags
+## Command-line options
 
 > **Note:** `General.recursive_limit` controls the depth of lexicon
 > reference resolution (the `recursive` limit in `virtual/word.py::Word.explain`):
@@ -82,7 +82,7 @@ Use `FASSAAR_STANDALONE_LEXICON` to point to a compatible JSON dictionary you ar
 | Flag | Description |
 |------|-------------|
 | `--text / -t` | Arabic text to translate (mutually exclusive with `--file`/`--stdin`) |
-| `--lang / -l` | Target language (default: `General.target_language`, else french) |
+| `--lang / -l` | Target language (default: `General.target_language`, otherwise French) |
 | `--model / -m` | Ollama model override |
 | `--thinking / --thinking-level` | Model thinking level: `off`, `low`, `high`, or `max` |
 | `--no-stem` | Skip Farasa lemmatization |

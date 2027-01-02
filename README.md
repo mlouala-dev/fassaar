@@ -1,10 +1,8 @@
 # Fassaar
 
-Fassaar traduit des textes arabes et relie la traduction aux définitions
-consultées dans son lexique. Les textes, traductions et rapports restent
-accessibles depuis un projet `.fsr`.
+Fassaar translates Arabic texts and links each translation to the dictionary definitions it draws on. A single `.fsr` project file keeps the source text, translations, and reports together.
 
-[Sources publiques et conditions de redistribution](SOURCES.md) · [**Working demo — Hujja**](https://hujja.app/) · [Analyse des performances](BENCHMARKS.md) · [Comparer les traductions](benchmarks/comparaison.html) · [Notes de mise à jour](CHANGELOG.md)
+[Public sources and redistribution terms](SOURCES.md) · [**Working demo — Hujja**](https://hujja.app/) · [Benchmarks](BENCHMARKS.md) · [Compare translations](benchmarks/comparaison.html) · [Release notes](CHANGELOG.md)
 
 Hujja shows how dictionary evidence can support Arabic translation in a book reader. [Open a passage in the Muwaṭṭaʾ](https://hujja.app/books/muwatta?from_element_id=147929) and look for the translation action in the passage menu. Its live configuration may differ from the desktop settings below.
 
@@ -28,94 +26,83 @@ On **50 Arabic passages translated into French**, each model was scored on one s
 
 All three make the quantity easier to understand. “Charges” suggests loads, while “mesures” stays closer to the dictionary gloss. Both lose the unit’s original name. A useful definition can also introduce details absent from the source. [See the counterexamples, scoring method and token costs](BENCHMARKS.md#risques-de-contamination).
 
-## Démarrer
+## Getting started
 
-Sous Windows, lancer `Fassaar.exe` depuis le dossier distribué. Garder les
-fichiers qui accompagnent l’exécutable dans ce dossier. Le mode complet
-permet d’éditer les lignes dans **Writer** et de les relire dans **Overview**.
-L’argument `--minimal` ouvre la fenêtre compacte. Dans les deux modes, un
-chemin `.fsr` peut être passé en argument.
+[Download Fassaar for Windows x64 (portable)](https://github.com/mlouala-dev/fassaar/releases/download/v0.2.0/Fassaar-0.2.0-Windows-x64.zip). Extract the entire folder and open **Fassaar.exe**. Keep the companion files in the same folder as the executable.
 
-[Windows x64 portable](https://github.com/mlouala-dev/fassaar/releases/download/v0.2.0/Fassaar-0.2.0-Windows-x64.zip) — Extraire le dossier complet puis ouvrir **Fassaar.exe**.
+In the full window, edit lines in **Writer** and review them in **Overview**. Use `--minimal` to open the compact window. Both modes accept a path to a `.fsr` project.
 
-Depuis les sources, avec Python 3.11 ou plus récent et Git LFS installé,
-exécuter ces commandes à la racine du dépôt.
+To run Fassaar from source, install Python 3.11 or later and Git LFS, then run these commands from the repository root.
 
 ```powershell
 git lfs pull --include="fassaar_engine/rsc/lexicon.sqlite"
 python -m pip install -r requirements.txt
 python Fassaar.py
-python Fassaar.py --minimal "mon projet.fsr"
+python Fassaar.py --minimal "my project.fsr"
 ```
 
-## Premier lancement
+## First launch
 
-L’assistant propose quatre niveaux cumulés. Les six lexiques (447 057 définitions) et les statistiques agrégées de 29 livres sont inclus. Aucun accès à Hujja ou PostgreSQL n’est requis. Les index sont propres à l’utilisateur, dans `%LOCALAPPDATA%/Fassaar/.cache` sous Windows. **Lexicons → Setup and indexes** permet de relancer la configuration.
+The setup wizard offers four levels. Each level includes the previous ones. Fassaar comes with six dictionaries (447,057 definitions) and aggregate statistics from 29 books. It runs without access to Hujja or PostgreSQL.
 
-| Niveau | Apport | Espace indicatif cumulé |
+| Level | What it adds | Approximate total disk space |
 | --- | --- | ---: |
-| Search | Formes, alias, citations et trigrammes SQLite FTS5 | 440 Mo |
-| Frequency | Rareté et répartition par livre | 580 Mo |
-| Morphology | 531 165 formes, flexions, préfixes et suffixes | 800 Mo |
-| Semantic | Voisins BGE-M3 et décisions locales Nemotron | Plusieurs Go hors modèles |
+| Search | Word forms, aliases, citations, and SQLite FTS5 trigrams | 440 MB |
+| Frequency | Word rarity and distribution by book | 580 MB |
+| Morphology | 531,165 forms, inflections, prefixes, and suffixes | 800 MB |
+| Semantic | BGE-M3 nearest neighbors and local Nemotron decisions | Several GB, excluding models |
 
-Les trois premiers niveaux fonctionnent sur CPU. Prévoir plusieurs minutes et de la place pour les fichiers temporaires. **Set up later** reporte la recherche au premier usage. L'index sémantique est facultatif. Pour le préparer, installer dans Python 3.11+ les dépendances de `requirements-semantic.txt`, disposer des poids locaux de `BAAI/bge-m3` et du modèle `nemotron-3.5-decision:8b` dans Ollama local. Indiquer si nécessaire le chemin complet de l'interpréteur dans `FASSAAR_PYTHON` et le dossier des poids dans `FASSAAR_BGE_DIR`. Le moteur construit les voisins avant les décisions à la demande. Relancer avec les mêmes paramètres pour reprendre un index interrompu. Il ne télécharge aucun modèle.
+The first three levels run on the CPU. Allow several minutes and leave room for temporary files. Windows stores each user’s indexes in `%LOCALAPPDATA%/Fassaar/.cache`. Choose **Set up later** to build the search index on first use. To reopen the wizard, go to **Lexicons → Setup and indexes**.
 
-## Choisir les modèles
+### Optional semantic index
 
-**Translation → Options → Models** règle le traducteur et le modèle chargé des définitions citées. **Processing** règle la présélection indépendante, désactivée initialement, et les lots. Une présélection distante transmet le texte arabe et les extraits candidats. Une traduction distante reçoit le texte et les extraits retenus. Pour rester en local, choisir Ollama local et un modèle installé sans suffixe cloud pour toutes les étapes actives.
+1. Install the dependencies in `requirements-semantic.txt` using Python 3.11 or later.
+2. Make the `BAAI/bge-m3` weights available locally and install `nemotron-3.5-decision:8b` in your local Ollama instance. Fassaar does not download models.
+3. If needed, set `FASSAAR_PYTHON` to the full path of the Python interpreter and `FASSAAR_BGE_DIR` to the folder containing the weights.
 
-| Fournisseur | Configuration |
+The engine builds the nearest-neighbor index first, then asks Nemotron for decisions on demand. To resume an interrupted indexing run, restart it with the same settings.
+
+## Choosing models
+
+In **Translation → Options → Models**, choose one model for the main translation and another for cited definitions. Under **Processing**, configure batching and optional screening of candidate definitions. Screening is off by default.
+
+A remote screening provider receives the Arabic text and candidate excerpts. A remote translation provider receives the text and selected excerpts. To keep all processing on your computer, choose **Ollama local** for every active step and use installed models without a cloud suffix.
+
+| Provider | Setup |
 | --- | --- |
-| Ollama local | Serveur sur `127.0.0.1:11434` et nom exact du modèle installé |
-| Ollama Cloud | `OLLAMA_API_KEY` et nom du modèle distant, par exemple `gemma4:31b` |
-| OpenAI API | `OPENAI_API_KEY` et modèle accessible au compte |
-| Codex CLI | Exécutable local connecté à ChatGPT. Par défaut `gpt-6.2-sol`, raisonnement medium. Fast est facultatif et peut augmenter la consommation. |
+| Ollama local | Run the server at `127.0.0.1:11434` and enter the exact name of the installed model. |
+| Ollama Cloud | Set `OLLAMA_API_KEY` and enter the remote model name, such as `gemma4:31b`. |
+| OpenAI API | Set `OPENAI_API_KEY` and choose a model available to your account. |
+| Codex CLI | Sign in to ChatGPT through the local CLI. The default is `gpt-6.2-sol` with medium reasoning effort. Optional Fast mode may increase usage. |
 
-Le profil H cible GPT 6.2 Sol en mode texte. DeepSeek et Gemma utilisent B. Les lots groupés exigent le mode texte. Commencer par un passage par requête pour contrôler les citations. Régler la taille des lots dans **Processing** et le nombre de tâches parallèles dans **Limits**. Une définition déjà traduite ne remplace jamais la source arabe dans le prompt principal.
+Profile H targets GPT 6.2 Sol in text mode. DeepSeek and Gemma use profile B. The main prompt always keeps the original Arabic definitions, even when translations are available.
 
-## Traduire et consulter les rapports
+Start with one passage per request so you can check the citations. Sending multiple passages in one request requires text mode. Set the batch size under **Processing** and the number of parallel tasks under **Limits**.
 
-1. Dans **File**, ouvrir un projet, importer un texte UTF-8 ou coller les
-   passages à traduire.
-2. Dans **Translation → Options**, choisir la langue, le fournisseur et le
-   modèle. Les options couvrent aussi la traduction des définitions, la
-   validation des citations, les limites du modèle et le nombre de tâches
-   parallèles. **Project rules** permet d’ajouter des consignes au projet.
-3. Sélectionner une ligne et lancer **Translate selected line**, ou lancer
-   **Translate remaining lines** pour les lignes sans traduction. Les actions
-   **Preview prompt** préparent le catalogue et le prompt sans appel au modèle.
-4. Dans **Reports**, consulter ou exporter le rapport détaillé ou sa version
-   compacte en HTML, ainsi que les données en JSON. Le HTML détaillé et le JSON
-   permettent de revalider les citations hors ligne. Enregistrer le projet
-   pour conserver les résultats.
+## Translating and reviewing reports
 
-Le menu **Lexicons** affiche les sources installées et reconstruit l’index
-local. Ses options permettent de choisir les sources, d’ajouter des lemmes et
-de régler les limites de recherche. Le premier accès peut prendre du temps
-pendant la construction de l’index dans `%LOCALAPPDATA%/Fassaar/.cache`.
+1. Under **File**, open a project, import a UTF-8 text file, or paste the passages you want to translate.
+2. In **Translation → Options**, choose the target language, provider, and model. You can also configure definition translation, citation validation, model limits, and parallel tasks. Add project-specific instructions under **Project rules**.
+3. Select a line and choose **Translate selected line**, or use **Translate remaining lines** to process all untranslated lines. The **Preview prompt** actions prepare the dictionary catalogue and prompt without calling a model.
+4. Under **Reports**, view or export a detailed or compact HTML report, or export the data as JSON. You can recheck citations offline using the detailed HTML report or the JSON file. Save the project to keep your results.
 
-Pour le mode historique configuré par YAML, configurer Ollama avec `OLLAMA_HOST` si le serveur n’est pas à l’adresse
-locale par défaut. Pour OpenAI, fournir `OPENAI_API_KEY` dans l’environnement.
-L’option Farasa est facultative et demande Java ainsi que le paquet
-`farasapy`. La recherche intégrée fonctionne dès l’installation.
+Use **Lexicons** to view installed sources, select dictionaries, add lemmas, adjust search limits, or rebuild the local index. The first lookup may take a while if Fassaar needs to build the index.
 
-Dans le mode compact, l’action de fin **Mail** utilise `FASSAAR_SMTP_HOST`,
-`FASSAAR_SMTP_USER`, `FASSAAR_SMTP_PASSWORD` et `FASSAAR_SMTP_TO`. Le port
-STARTTLS peut être défini par `FASSAAR_SMTP_PORT` et vaut 587 par défaut.
+### Legacy and compact mode settings
 
-## Construire le dossier Windows
+In the legacy YAML configuration, set `OLLAMA_HOST` if your Ollama server uses a different address from the local default. For OpenAI, set the `OPENAI_API_KEY` environment variable. Built-in search works out of the box. Optional Farasa support requires Java and the `farasapy` package.
 
-Depuis la racine du projet, installer PyInstaller puis lancer le script qui
-charge la configuration `scripts/build.json`.
+In compact mode, the **Mail** action runs on completion and uses `FASSAAR_SMTP_HOST`, `FASSAAR_SMTP_USER`, `FASSAAR_SMTP_PASSWORD`, and `FASSAAR_SMTP_TO`. Set `FASSAAR_SMTP_PORT` to override the default STARTTLS port of 587.
+
+## Building the Windows package
+
+From the repository root, install PyInstaller and run the build script. The script reads `scripts/build.json`.
 
 ```powershell
 python -m pip install -r requirements.txt "PyInstaller>=6.10"
 .\scripts\build.ps1
 ```
 
-Installer aussi `farasapy` dans l’environnement de build pour inclure
-l’option Farasa. Distribuer le dossier `output/Fassaar` complet.
+To include Farasa support, install `farasapy` in the build environment. Distribute the entire `output/Fassaar` folder.
 
-Le CLI et les vérifications du moteur sont décrits dans
-[fassaar_engine/README.md](fassaar_engine/README.md).
+See the [engine guide](fassaar_engine/README.md) for command-line options and tests.
